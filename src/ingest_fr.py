@@ -1,0 +1,101 @@
+"""B1: fetch recent Federal Register documents (public API, no key) and cache them.
+
+Endpoint: GET https://www.federalregister.gov/api/v1/documents.json
+  conditions[agencies][]=<slug>  order=newest  per_page  fields[]=...
+Full text: each document's `raw_text_url` (plain text).
+Run: python -m src.ingest_fr --limit 50
+"""
+import argparse
+import json
+import re
+import sys
+import time
+
+import requests
+from bs4 import BeautifulSoup
+
+from src import config
+
+API = "https://www.federalregister.gov/api/v1/documents.json"
+FIELDS = ["title", "publication_date", "document_number", "html_url", "type", "raw_text_url", "abstract"]
+# The guide names the "public-health-service" agency, but its newest documents date from 2022:
+# HHS now publishes under its sub-agencies. The default therefore uses three current Public
+# Health Service agencies (CDC, HRSA, SAMHSA). Pass --agencies public-health-service to use it.
+DEFAULT_AGENCIES = ["centers-for-disease-control-and-prevention", "health-resources-and-services-administration",
+                    "substance-abuse-and-mental-health-services-administration"]
+OUT_DIR = config.RAW_DIR / "fr"
+
+
+def list_documents(agency: str, count: int) -> list:
+    """Newest `count` documents of one agency (metadata only)."""
+    params = {"conditions[agencies][]": agency, "order": "newest", "per_page": min(count, 100),
+              "fields[]": FIELDS}
+    resp = requests.get(API, params=params, timeout=30)
+    resp.raise_for_status()
+    return resp.json().get("results", [])[:count]
+
+
+def clean_fr_text(raw: str) -> str:
+    """The Federal Register's text rendering is <pre>-wrapped HTML with hard-wrapped lines.
+    Return plain paragraphs (blank-line separated, lines joined), without markers or email junk."""
+    if "<pre" in raw or "<html" in raw:
+        soup = BeautifulSoup(raw, "html.parser")
+        for a in soup.find_all("a", href=re.compile(r"email-protection")):  # Cloudflare obfuscation
+            a.replace_with("[email address omitted]")
+        text = (soup.find("pre") or soup).get_text()
+    else:
+        text = raw
+    text = re.sub(r"\[\[Page [^\]]*\]\]", "", text)
+    text = re.sub(r"^\s*\[(?:FR Doc No|Federal Register Volume|Pages?)[^\]]*\]\s*$", "", text, flags=re.M)
+    text = re.sub(r"^\s*\[(?:Rules and Regulations|Notices|Proposed Rules|Presidential Documents)\]\s*$", "", text, flags=re.M)
+    text = re.sub(r"^\s*[-=]{10,}\s*$", "", text, flags=re.M)  # separator rules
+    text = re.sub(r"^\s*From the Federal Register Online.*$", "", text, flags=re.M)
+    paragraphs = [" ".join(ln.strip() for ln in block.splitlines() if ln.strip())
+                  for block in re.split(r"\n\s*\n", text)]
+    return "\n\n".join(re.sub(r"\s+", " ", p) for p in paragraphs if p.strip())
+
+
+def fetch(limit: int, agencies: list) -> int:
+    """Cache up to `limit` documents (split evenly across agencies). Returns files saved."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    per_agency = max(1, limit // len(agencies))
+    saved = skipped = 0
+    for agency in agencies:
+        for meta in list_documents(agency, per_agency):
+            path = OUT_DIR / f"{meta['document_number']}.json"
+            if path.exists():
+                skipped += 1
+                print(f"already cached: {meta['document_number']}")
+                continue
+            resp = requests.get(meta["raw_text_url"], timeout=30)
+            resp.raise_for_status()
+            doc = {"id": f"fr-{meta['document_number']}", "collection": "policy", "source_type": "federal_register",
+                   "title": meta["title"], "date": meta["publication_date"], "url": meta["html_url"],
+                   "document_number": meta["document_number"], "doc_type": meta["type"], "agency": agency,
+                   "abstract": meta.get("abstract"), "text": clean_fr_text(resp.text)}
+            path.write_text(json.dumps(doc, ensure_ascii=False, indent=2))
+            saved += 1
+            print(f"saved: {meta['document_number']}  {meta['publication_date']}  {meta['title'][:70]}")
+            time.sleep(1)  # be polite to the server
+    print(f"done: {saved} saved, {skipped} already cached ({OUT_DIR})")
+    return saved
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Fetch Federal Register documents into data/raw/fr/")
+    parser.add_argument("--limit", type=int, default=50, help="total documents")
+    parser.add_argument("--agencies", nargs="+", default=DEFAULT_AGENCIES, help="agency slugs")
+    parser.add_argument("--refresh", action="store_true", help="re-download: clears the cached Federal Register files first")
+    args = parser.parse_args()
+    if args.refresh and OUT_DIR.exists():
+        for old in OUT_DIR.glob("*.json"):
+            old.unlink()
+    try:
+        fetch(args.limit, args.agencies)
+    except requests.RequestException as err:
+        sys.exit(f"Could not reach the Federal Register API: {err}\n"
+                 "Download documents by hand into data/raw/fr/ (same JSON shape) and say so in the README.")
+
+
+if __name__ == "__main__":
+    main()
