@@ -2,8 +2,8 @@
 
 HARD failures (no rescue; the answer is withheld):
   - a statement without a citation
-  - a modal class in the answer (must/shall/required, may, should, may not/prohibited) that is not in
-    the cited text: this catches 'may' turned into 'must'
+  - a modal word in the answer (must, shall, may, should, required) that is not in the cited text,
+    matched exactly: this catches 'may' turned into 'must' and 'shall' softened or hardened
   - advice or applicability language ("you should", "your clinic", "we recommend")
 SOFT flags (Opus decides): a number, dollar amount or date that is not in the cited passage.
 """
@@ -18,12 +18,7 @@ from src.llm import call_structured
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
           "november", "december"]
 NUMBER_RE = re.compile(r"\$?\d[\d,]*(?:\.\d+)?(?:\s?(?:million|billion|thousand)\b)?", re.I)
-MODAL_CLASSES = {
-    "obligation (must/shall/required)": re.compile(r"\b(?:must|shall|required|requires?)\b", re.I),
-    "permission (may)": re.compile(r"\bmay\b(?!\s+not)", re.I),
-    "recommendation (should)": re.compile(r"\bshould\b", re.I),
-    "prohibition (may not/must not/shall not/prohibited)": re.compile(r"\b(?:may|must|shall|should)\s+not\b|\bprohibited\b|\bcannot\b", re.I),
-}
+MODAL_WORDS = ["must", "shall", "may", "should", "required"]  # each is matched exactly, as the guide specifies
 ADVICE_PATTERNS = [re.compile(p, re.I) for p in (
     r"\byou (?:should|must|need to|may want|might want|can|are required)\b", r"\bwe recommend\b", r"\bi recommend\b",
     r"\byour (?:organization|clinic|state|agency|company|program|facility|airline|institution)\b",
@@ -62,8 +57,9 @@ def months_in(text: str) -> set:
     return found
 
 
-def modal_classes(text: str) -> set:
-    return {name for name, rx in MODAL_CLASSES.items() if rx.search(text)}
+def modal_words(text: str) -> set:
+    """Which of must / shall / may / should / required appear in the text."""
+    return {w for w in MODAL_WORDS if re.search(rf"\b{w}\b", text, re.I)}
 
 
 def level1(statements: list, passages: list) -> tuple:
@@ -79,8 +75,8 @@ def level1(statements: list, passages: list) -> tuple:
         cited = " ".join(c["cited_text"] for c in cits)
         whole = " ".join(passages[c["passage_index"]]["text"] + " " + passages[c["passage_index"]]["heading"]
                          for c in cits if c.get("passage_index") is not None and c["passage_index"] < len(passages))
-        for cls in modal_classes(text) - modal_classes(cited):
-            hard.append(f"{tag}: modal word class '{cls}' is in the answer but not in the cited text")
+        for word in sorted(modal_words(text) - modal_words(cited)):
+            hard.append(f"{tag}: the modal word '{word}' is in the answer but not in the cited text")
         for rx in ADVICE_PATTERNS:
             if rx.search(text):
                 hard.append(f"{tag}: advice or applicability language ({rx.pattern[:40]}...)")

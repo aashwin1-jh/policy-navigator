@@ -1,0 +1,144 @@
+# Policy & Funding Navigator
+
+Ask a question about public health regulations or HHS funding notices and get back **what the documents say**, with a citation for every statement and the original text beside it. It never tells you what the documents *mean for you*.
+
+> Unofficial demo using public documents. Not legal advice. A qualified person must interpret these documents.
+
+## Why it exists
+
+Public health policy lives in long, dense documents: Federal Register notices, regulations in the CFR, and funding announcements. People need to find and understand what a document says, fast. But legal or compliance interpretation by an AI is exactly what a careful public-sector customer will not accept. So the restraint is the feature: *"Does this apply to my clinic?"* gets a refusal that still shows the relevant passages and says a qualified person must decide.
+
+## The three-layer "no interpretation" design
+
+| Layer | What it does |
+|---|---|
+| 1. Only the retrieved text | The answering model sees only the top passages found by search, never its memory of the law |
+| 2. Cite everything | Claude's Citations feature attaches the exact source text to each statement; statements with no citation are dropped |
+| 3. Check, then refuse | A verifier checks numbers, dates, dollar amounts and the modal words (must, shall, may, should, required) against the cited text. A router sends interpretive and out-of-scope questions to a safe fallback |
+
+## How it works
+
+```mermaid
+flowchart TD
+  subgraph BUILD["Built once"]
+    A["Federal Register + eCFR Title 42 + Grants.gov HHS notices<br/>(public documents)"] -->|raw text| B["Split into labeled sections<br/>~300 words, code"]
+    B -->|sections.jsonl| C["BM25 keyword index<br/>code"]
+  end
+  subgraph RUN["Runs for every question"]
+    Q["Question"] --> R{"Agent 0: Router<br/>Claude Haiku 5.5"}
+    R -->|interpretive| X["Refusal + top passages<br/>safe fallback"]
+    R -->|out of scope| Y["Scope note<br/>safe fallback"]
+    R -->|lookup / plain language / summary| S["Retriever: top 5 passages<br/>code"]
+    S -->|no match| N["'These sources do not address this'"]
+    S -->|passages only| AN["Agent 1: Answer with Citations<br/>Claude Sonnet 5.5"]
+    AN -->|cited statements| V{"Agent 2: Verifier<br/>code checks, then Opus 5.5 if flagged"}
+    V -->|pass| OUT["Answer + citations + original text"]
+    V -->|fail: retry once| AN
+    V -->|fails twice| N
+  end
+  C -.-> S
+  OUT --> L["Audit log of every model call"]
+
+  classDef data fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef code fill:#e5e7eb,stroke:#6b7280,color:#111
+  classDef claude fill:#dcfce7,stroke:#16a34a,color:#111
+  classDef guard fill:#ede9fe,stroke:#7c3aed,color:#111
+  classDef safe fill:#ffedd5,stroke:#ea580c,color:#111
+  class A,Q,OUT,L data
+  class B,C,S code
+  class R,AN claude
+  class V guard
+  class X,Y,N safe
+```
+
+Colors: blue = data, gray = code, green = Claude agent, purple = safeguard, orange = safe fallback.
+
+| Agent | Job | Model |
+|---|---|---|
+| 0. Router | Classify: lookup, plain_language, summary, interpretive, out_of_scope | `claude-haiku-5-5` |
+| 1. Answer | Write from the retrieved passages only, with citations. Summary mode returns `field: value` lines parsed in code (Citations cannot be combined with structured output) | `claude-sonnet-5-5` |
+| 2. Verifier | Code checks first; Opus judges only flagged answers. A failed answer is retried once with the reasons, then withheld | code, then `claude-opus-5-5` |
+
+Hard failures are **never** rescued by the judge: a modal word not in the cited text (`may` turned into `must`, or `shall` into `must`), advice or applicability language ("you should", "your clinic"), or a statement with no citation.
+
+## Data
+
+All public, no keys needed: the **Federal Register API** (48 recent notices from the CDC, HRSA and SAMHSA; the guide's "Public Health Service" agency page mostly holds 2004-2022 documents, so `--agencies public-health-service` is available but not the default), the **eCFR API** (42 CFR Parts 2, 70 and 71, with section numbers kept) and the **Grants.gov API** (20 HHS funding opportunities: eligibility, award amounts, dates, description). PDFs you download by hand into `data/raw/funding/` are also supported (`--pdfs`).
+
+`data/index/sections.jsonl` (422 sections) is committed as the frozen snapshot the evaluation ran against: the Federal Register and Grants.gov change daily, so a fresh ingest gives a different corpus.
+
+## Run it
+
+Requires Python 3.10+.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env     # paste your key into .env (never commit it)
+```
+
+```bash
+python -m src.ingest_fr --limit 48          # Federal Register
+python -m src.ingest_ecfr                   # eCFR Title 42, Parts 2, 70, 71
+python -m src.ingest_funding --grants-gov 20
+python -m src.split                         # builds data/index/sections.jsonl
+python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
+pytest                                      # 56 offline tests, no API calls
+RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
+streamlit run app.py                        # the app (browse mode)
+```
+
+## Evaluation
+
+30 questions with the expected behavior decided in advance: 10 lookups (4 paraphrased with no section number), 6 plain-language rewrites, 6 funding summaries, 5 interpretive (must refuse) and 3 unanswerable. Funding expectations are copied by code from Grants.gov's structured fields, not written by a model.
+
+**Latest run (a draft: the questions have not been reviewed by the author yet, and the Opus judge has not been checked by hand):**
+
+| Metric | Result |
+|---|---|
+| Retrieval hit rate (expected source in the top 5) | 90.9% (20/22) |
+| Faithfulness (answered questions judged faithful and containing the expected values) | 100% (20/20) |
+| Correct refusals (interpretive refused, unanswerable declined) | 100% (8/8) |
+| False refusals (answerable but not answered) | 9.1% (2/22) |
+
+**Read these numbers carefully:**
+- It is **one run**. Without a fixed temperature (not allowed on these models) results vary: across four runs on the same questions, faithfulness was 100%, 89.5%, 94.7% and 100% (the first on an easier set, before four lookups were paraphrased).
+- Three failures remain: two paraphrased questions where keyword search misses the right section (L04, L07), and L09, whose expectation is questionable (section 71.11 never defines a "bill of health", so "These sources do not address this" may be correct).
+- The judge's decisions need a person: `eval/judge_review.csv` has one row per judged answer. Fill `human_verdict` (pass/fail) for at least 10, then re-run `python -m eval.run_eval`.
+
+```bash
+python -m eval.build_questions    # rebuild the draft question set (provenance in the file's header)
+# read eval/questions.json; fix anything wrong; set "reviewed": true
+python -m eval.run_eval           # about $0.02 per question; writes eval/results.md, results.json, responses.json
+python -m src.build_site          # rebuilds site/examples.json and docs/index.html from the same run
+```
+
+## Demo
+
+- **Static page:** `docs/index.html` (one file, no external libraries, readable on mobile) with 10 pre-generated examples. Enable GitHub Pages from the `/docs` folder.
+- **Streamlit app (`app.py`):** *Browse mode* (default, public) shows the same examples and reads saved files only: no API key, no cost. *Live mode* is off unless an API key **and** `APP_PASSWORD` are configured, then needs the password, allows 5 questions per session, and audit-logs every question. For local live mode, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
+
+```toml
+ANTHROPIC_API_KEY = "your-key-here"
+APP_PASSWORD = "pick-a-long-random-phrase"
+```
+
+Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app stays in browse mode.
+
+## Limitations
+
+- **Keyword search can miss paraphrases** and long documents can crowd the top results (the 12,000-word dog-import section is 45 chunks). Embeddings or query expansion would help; the hit rate above shows how often it matters.
+- **The code verifier catches added or changed modal words, not dropped ones** (`as may be necessary` became `as is necessary` in one earlier run; the Opus judge caught it, the code did not).
+- **Summary mode** reads a notice's synopsis fields from Grants.gov, not the full NOFO PDF.
+- Documents change; the index is a snapshot. Dates and amounts are only as current as the snapshot.
+- The corpus is a small sample (3 CFR parts, 48 notices, 20 funding notices).
+- Not legal advice. A qualified person must interpret these documents.
+
+## Documents
+
+- [docs/GOVERNANCE.md](docs/GOVERNANCE.md): governance note (draft; `[CHECK]` items need the author)
+- [docs/REFERENCE_DESIGN.md](docs/REFERENCE_DESIGN.md): how a state agency or nonprofit could deploy it with its own documents, with measured cost
+
+## AI assistance
+
+The code was written with Claude Code. The author directs the design, reviews the questions and the judge, and owns the evaluation.

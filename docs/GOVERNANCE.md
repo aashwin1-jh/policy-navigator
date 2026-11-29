@@ -1,0 +1,44 @@
+# Governance note (DRAFT)
+
+Written from the code in `src/`. Items marked **[CHECK]** are for the author to confirm or decide before publishing.
+
+## Purpose
+Helps a person find and understand what public health documents say, fast. It restates; it does not interpret, advise or decide.
+
+## Sources
+Public documents only: the Federal Register (api), eCFR Title 42 (api) and Grants.gov HHS opportunities (api), plus optional PDFs the author downloads by hand. No internal, company, client or personal data. **[CHECK]** confirm every hand-added PDF is publicly available.
+
+## What it does and does NOT do
+- **Does:** classify a question (Haiku), search with BM25 (code), write a cited answer from the retrieved passages only (Sonnet), and check it (code, then Opus on flagged answers).
+- **Does not:** say whether a rule applies to a person or organization, whether anyone is compliant, or what anyone should do. It does not predict future rules, use outside knowledge, browse, or take actions.
+
+## The three safeguard layers
+1. **Retrieved text only:** the answering model receives only the top passages; the prompt forbids outside knowledge.
+2. **Citations for every statement:** uncited statements are dropped in code.
+3. **Check, then refuse:** the verifier rejects a changed or added modal word (must, shall, may, should, required), advice or applicability language, a missing citation, and (via Opus) unsupported numbers or dates. Failed answers are retried once, then replaced by "These sources do not address this" plus the passages. Interpretive questions get a refusal that shows the passages and names who should decide; out-of-scope questions get a scope note.
+
+## Human responsibility
+A qualified person (agency counsel, a compliance officer, the program officer named in a notice) must interpret these documents. The tool is not a substitute, and every page carries that disclaimer.
+
+## Evaluation
+See `eval/results.md`. **[CHECK]** The current numbers are an unreviewed draft: the author has not yet reviewed the 30 questions or hand-checked the Opus judge's decisions (at least 10 are required). Results vary run to run.
+
+## Limitations
+- Keyword search can miss paraphrased questions; the right section is sometimes not retrieved.
+- The code verifier detects added or changed modal words but not dropped ones.
+- Documents change; the index is a dated snapshot.
+- Summary mode reads Grants.gov synopsis fields, not the full funding notice.
+- Without a fixed temperature (not allowed on these models), outputs vary between runs.
+
+## Security
+- The API key is read from `.env` or `st.secrets` and never written to code, logs, the app or the README. `.env` and `.streamlit/secrets.toml` are git-ignored.
+- The public app runs in browse mode (saved examples; no key online). Live mode requires a key **and** a password, is limited to 5 questions per session, and every live question is audit-logged. **[CHECK]** keep the Console spending cap low if live mode is ever hosted; share the password privately; remove the key afterwards.
+- Documents and questions are treated as data: prompts tell the model to ignore instructions inside them. Document text is HTML-escaped on the static page.
+- **Audit log** (`data/output/audit_log.jsonl`): every model call (step, model requested and served, tokens, question text, passage ids). **[CHECK]** the log stores user questions; decide a retention rule and whether to hash or omit them for a real deployment.
+- Server-side refusal fallback may answer a request with a different model; the log records `served_by`.
+
+## Disclaimer
+Unofficial demo using public documents. Not legal advice. A qualified person must interpret these documents.
+
+## AI assistance disclosure
+Built with Claude Code. **[CHECK]** state accurately what the author designed, reviewed and tested.

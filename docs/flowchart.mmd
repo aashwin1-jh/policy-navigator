@@ -1,0 +1,30 @@
+flowchart TD
+  subgraph BUILD["Built once"]
+    A["Federal Register + eCFR Title 42 + Grants.gov HHS notices<br/>(public documents)"] -->|raw text| B["Split into labeled sections<br/>~300 words, code"]
+    B -->|sections.jsonl| C["BM25 keyword index<br/>code"]
+  end
+  subgraph RUN["Runs for every question"]
+    Q["Question"] --> R{"Agent 0: Router<br/>Claude Haiku 5.5"}
+    R -->|interpretive| X["Refusal + top passages<br/>safe fallback"]
+    R -->|out of scope| Y["Scope note<br/>safe fallback"]
+    R -->|lookup / plain language / summary| S["Retriever: top 5 passages<br/>code"]
+    S -->|no match| N["'These sources do not address this'"]
+    S -->|passages only| AN["Agent 1: Answer with Citations<br/>Claude Sonnet 5.5"]
+    AN -->|cited statements| V{"Agent 2: Verifier<br/>code checks, then Opus 5.5 if flagged"}
+    V -->|pass| OUT["Answer + citations + original text"]
+    V -->|fail: retry once| AN
+    V -->|fails twice| N
+  end
+  C -.-> S
+  OUT --> L["Audit log of every model call"]
+
+  classDef data fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef code fill:#e5e7eb,stroke:#6b7280,color:#111
+  classDef claude fill:#dcfce7,stroke:#16a34a,color:#111
+  classDef guard fill:#ede9fe,stroke:#7c3aed,color:#111
+  classDef safe fill:#ffedd5,stroke:#ea580c,color:#111
+  class A,Q,OUT,L data
+  class B,C,S code
+  class R,AN claude
+  class V guard
+  class X,Y,N safe

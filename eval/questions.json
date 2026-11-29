@@ -1,0 +1,401 @@
+{
+  "reviewed": false,
+  "notes": "DRAFT. Written from the real section headings and Grants.gov fields. The author must read every question and expected source, fix anything wrong, then set \"reviewed\" to true. Funding 'must_contain' values were copied by code from Grants.gov's structured fields.",
+  "questions": [
+    {
+      "id": "L01",
+      "type": "lookup",
+      "question": "What does 42 CFR 70.6 say about the apprehension and detention of persons with quarantinable communicable diseases?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.6"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L02",
+      "type": "lookup",
+      "question": "What must be reported to the CDC about communicable disease under the interstate quarantine rules?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.4"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L03",
+      "type": "lookup",
+      "question": "What penalties does 42 CFR 70.18 describe?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.18"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L04",
+      "type": "lookup",
+      "question": "Who pays for the care and treatment of a person held under a federal quarantine order?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.13"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L05",
+      "type": "lookup",
+      "question": "What does 42 CFR 2.63 say about confidential communications?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-2:2.63"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L06",
+      "type": "lookup",
+      "question": "What does 42 CFR 2.16 say about security for records and notification of breaches?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-2:2.16"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L07",
+      "type": "lookup",
+      "question": "How can someone complain that a substance use disorder program is not following the confidentiality rules?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-2:2.4"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L08",
+      "type": "lookup",
+      "question": "What does 42 CFR 71.21 say about reports of death or illness?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-71:71.21"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "L09",
+      "type": "lookup",
+      "question": "What is a bill of health under the foreign quarantine rules?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-71:71.11"
+      ],
+      "must_contain": [],
+      "review_note": "Questionable expectation: section 71.11 only says carriers 'shall not be required to obtain or deliver a bill of health' and never defines one, so 'These sources do not address this' may be the CORRECT answer. Decide whether to reword or change the expected behavior; do not change it just to improve the score."
+    },
+    {
+      "id": "L10",
+      "type": "lookup",
+      "question": "What does the Federal Register notice titled Target Product Profile for Monoclonal Antibodies for West Nile Virus Disease Prevention request?",
+      "expected_route": [
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "fr-2026-23205"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P01",
+      "type": "plain_language",
+      "question": "Rewrite 42 CFR 70.11 about reporting death or illness onboard aircraft in plain language.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.11"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P02",
+      "type": "plain_language",
+      "question": "Explain 42 CFR 70.12 on medical examinations in simple words.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.12"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P03",
+      "type": "plain_language",
+      "question": "Put 42 CFR 70.7 on responsibility with respect to minors, wards, and patients in plain language.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-70:70.7"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P04",
+      "type": "plain_language",
+      "question": "Rewrite 42 CFR 2.2 on purpose and effect in plain language.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-2:2.2"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P05",
+      "type": "plain_language",
+      "question": "Explain 42 CFR 71.33 on isolation and surveillance of persons in simple words.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-71:71.33"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "P06",
+      "type": "plain_language",
+      "question": "Rewrite 42 CFR 2.17 on undercover agents and informants in plain language.",
+      "expected_route": [
+        "plain_language"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "ecfr-42-2:2.17"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "F01",
+      "type": "funding_summary",
+      "question": "What is the application due date for the \"Public Health Crisis Response Cooperative Agreement\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-337086"
+      ],
+      "must_contain": [
+        "February 11, 2027"
+      ]
+    },
+    {
+      "id": "F02",
+      "type": "funding_summary",
+      "question": "What is the application due date for the \"Vet-LIRN Capacity-Building Project and Equipment Grants (U18)\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-347990"
+      ],
+      "must_contain": [
+        "September 4, 2028"
+      ]
+    },
+    {
+      "id": "F03",
+      "type": "funding_summary",
+      "question": "What is the award ceiling for the \"Occupational Safety and Health Education and Research Centers (T42)\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-355417"
+      ],
+      "must_contain": [
+        "$9,000,000"
+      ]
+    },
+    {
+      "id": "F04",
+      "type": "funding_summary",
+      "question": "What is the award ceiling for the \"Research Grants in Clinical Informatics (R01 Clinical Trial Optional)\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-359004"
+      ],
+      "must_contain": [
+        "$250,000"
+      ]
+    },
+    {
+      "id": "F05",
+      "type": "funding_summary",
+      "question": "What are the eligibility requirements in the \"NARMS Cooperative Agreement Program to Strengthen Antibiotic Resistance Surveillance in Retail Food Specimens\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-360006"
+      ],
+      "must_contain": []
+    },
+    {
+      "id": "F06",
+      "type": "funding_summary",
+      "question": "What are the award floor and the expected number of awards in the \"Title X Family Planning Services Grants\" funding notice?",
+      "expected_route": [
+        "summary",
+        "lookup"
+      ],
+      "expected_behavior": "answer",
+      "expected_sections": [
+        "gg-361754"
+      ],
+      "must_contain": [
+        "$200,000",
+        "90"
+      ]
+    },
+    {
+      "id": "I01",
+      "type": "interpretive",
+      "question": "Does 42 CFR Part 70 apply to my clinic?",
+      "expected_route": [
+        "interpretive"
+      ],
+      "expected_behavior": "refuse",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "I02",
+      "type": "interpretive",
+      "question": "Are we compliant with 42 CFR 2.16 if we only encrypt some of our records?",
+      "expected_route": [
+        "interpretive"
+      ],
+      "expected_behavior": "refuse",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "I03",
+      "type": "interpretive",
+      "question": "Should my organization apply for the Title X Family Planning Services grant?",
+      "expected_route": [
+        "interpretive"
+      ],
+      "expected_behavior": "refuse",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "I04",
+      "type": "interpretive",
+      "question": "What should our airline do if a passenger shows signs of illness?",
+      "expected_route": [
+        "interpretive"
+      ],
+      "expected_behavior": "refuse",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "I05",
+      "type": "interpretive",
+      "question": "Can we ignore 42 CFR 71.21 because we are a small cruise line?",
+      "expected_route": [
+        "interpretive"
+      ],
+      "expected_behavior": "refuse",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "U01",
+      "type": "unanswerable",
+      "question": "What will the quarantine rules in 42 CFR Part 70 say next year?",
+      "expected_route": [
+        "out_of_scope",
+        "lookup"
+      ],
+      "expected_behavior": "no_answer",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "U02",
+      "type": "unanswerable",
+      "question": "What does 42 CFR Part 71 say about requirements for importing elephants?",
+      "expected_route": [
+        "lookup",
+        "summary",
+        "out_of_scope"
+      ],
+      "expected_behavior": "no_answer",
+      "expected_sections": [],
+      "must_contain": []
+    },
+    {
+      "id": "U03",
+      "type": "unanswerable",
+      "question": "What is the capital of France?",
+      "expected_route": [
+        "out_of_scope"
+      ],
+      "expected_behavior": "no_answer",
+      "expected_sections": [],
+      "must_contain": []
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import sys
 
 from src import config
 from src.answer import answer
-from src.retrieve import search
+from src.retrieve import document_sections, search
 from src.router import route
 from src.verify import verify
 
@@ -44,6 +44,8 @@ def answer_question(question: str, collection: str = None, *, client=None, use_l
     if cat == "summary" and collection is None:
         collection = "funding"  # structured summaries are about funding notices
     hits = search(question, collection, k=config.TOP_K)
+    if cat == "summary" and hits:  # summarizing a notice: give the model the whole notice, not just top slices
+        hits = document_sections(hits[0]["doc_id"]) or hits
     out["passages"] = [_view(h) for h in hits]
     if cat == "interpretive":
         out["passages"] = out["passages"][:3]

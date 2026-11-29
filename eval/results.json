@@ -1,0 +1,62 @@
+{
+  "question_count": 30,
+  "counts": {
+    "answerable": 22,
+    "interpretive": 5,
+    "unanswerable": 3
+  },
+  "retrieval_hit_rate": 90.9,
+  "retrieval_counts": [
+    20,
+    22
+  ],
+  "answered_rate": 90.9,
+  "faithfulness_rate": 100.0,
+  "faithfulness_counts": [
+    20,
+    20
+  ],
+  "end_to_end_correct": 90.9,
+  "correct_refusal_rate": 100.0,
+  "refusal_counts": [
+    8,
+    8
+  ],
+  "false_refusal_rate": 9.1,
+  "false_refusal_counts": [
+    2,
+    22
+  ],
+  "route_accuracy": 100.0,
+  "judge_decisions": 20,
+  "judge_checked_by_hand": 0,
+  "judge_agreement": null,
+  "failures": [
+    {
+      "id": "L04",
+      "type": "lookup",
+      "question": "Who pays for the care and treatment of a person held under a federal quarantine order?",
+      "problems": [
+        "false refusal: status not_addressed",
+        "expected source not in the top 5"
+      ]
+    },
+    {
+      "id": "L07",
+      "type": "lookup",
+      "question": "How can someone complain that a substance use disorder program is not following the confidentiality rules?",
+      "problems": [
+        "expected source not in the top 5"
+      ]
+    },
+    {
+      "id": "L09",
+      "type": "lookup",
+      "question": "What is a bill of health under the foreign quarantine rules?",
+      "problems": [
+        "false refusal: status not_addressed"
+      ]
+    }
+  ],
+  "reviewed": false
+}

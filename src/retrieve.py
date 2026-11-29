@@ -17,14 +17,25 @@ TOKEN_RE = re.compile(r"\d+(?:\.\d+)+|\d+|[a-z]+")
 _cache = {}
 
 
+def stem(word: str) -> str:
+    """Very light suffix stripping so 'reported', 'reports' and 'reporting' all match 'report'.
+    Numbers and short words are left alone. (A full stemmer is not needed for this MVP.)"""
+    if len(word) < 5 or not word.isalpha():
+        return word
+    for suffix, repl in (("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word[: -len(suffix)] + repl
+    return word
+
+
 def tokenize(text: str) -> list:
-    """Lowercase tokens; '70.6' stays whole AND also yields its part number '70', so a question
-    about 'Part 70' matches every '§ 70.x' section. Stopwords dropped."""
+    """Lowercase, lightly stemmed tokens; '70.6' stays whole AND also yields its part number '70',
+    so a question about 'Part 70' matches every '§ 70.x' section. Stopwords dropped."""
     out = []
     for t in TOKEN_RE.findall(text.lower()):
         if t in STOPWORDS:
             continue
-        out.append(t)
+        out.append(stem(t))
         if "." in t:
             out.append(t.split(".")[0])
     return out
@@ -60,6 +71,13 @@ def search(query: str, collection: str = None, k: int = config.TOP_K) -> list:
     scores = bm25.get_scores(tokens)
     ranked = sorted(range(len(secs)), key=lambda i: scores[i], reverse=True)[:k]
     return [{**secs[i], "score": round(float(scores[i]), 3)} for i in ranked if scores[i] > 0]
+
+
+def document_sections(doc_id: str, limit: int = 8) -> list:
+    """The first sections of one document in reading order (a notice's overview, eligibility,
+    award and dates), so a summary can see the whole notice, not just the best-matching slices."""
+    secs = [s for s in load_sections() if s["doc_id"] == doc_id]
+    return secs[:limit]
 
 
 def main() -> None:

@@ -9,7 +9,14 @@ from tests.conftest import fake
 
 def test_tokenizer_keeps_section_numbers_whole_and_adds_the_part_number():
     assert tokenize("42 CFR 70.6") == ["42", "cfr", "70.6", "70"]
-    assert tokenize("What is the award ceiling?") == ["award", "ceiling"]
+    assert tokenize("What is the award limit?") == ["award", "limit"]
+
+
+def test_light_stemming_matches_word_forms_but_leaves_numbers_and_short_words():
+    from src.retrieve import stem
+    assert stem("reported") == stem("reports") == stem("reporting") == "report"
+    assert stem("agencies") == "agency" and stem("complaints") == "complaint"
+    assert stem("70.6") == "70.6" and stem("act") == "act" and stem("part") == "part"   # numbers and short words untouched
 
 
 def top_ids(q, collection=None, k=5):

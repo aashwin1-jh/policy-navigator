@@ -37,7 +37,14 @@ def test_may_turned_into_must_fails_and_is_never_rescued_by_the_judge():
     bad = stmt("The Director must authorize the apprehension of any individual.", SECTIONS[0],
                "(a) The Director may authorize the apprehension, medical examination, quarantine...")
     out = verify(result(bad), [SECTIONS[0]], client=judge)
-    assert not out["passed"] and "obligation" in out["problems"][0] and calls == []   # hard failure: judge not even asked
+    assert not out["passed"] and "'must'" in out["problems"][0] and calls == []   # hard failure: judge not even asked
+
+
+def test_shall_turned_into_must_is_also_caught_because_modal_words_are_matched_exactly():
+    drifted = stmt("The pilot in command must report as soon as practicable.", PILOT, PILOT_CITED)   # source says 'shall'
+    out = verify(result(drifted), [PILOT], use_level2=False)
+    assert not out["passed"] and "'must'" in out["problems"][0]
+    assert verify(result(stmt("The pilot in command shall report as soon as practicable.", PILOT, PILOT_CITED)), [PILOT], use_level2=False)["passed"]
 
 
 def test_a_wrong_dollar_amount_fails():
@@ -186,10 +193,11 @@ def test_a_failed_check_gets_one_retry_then_passes(index):
 def test_two_failures_withhold_the_answer_and_show_the_passages_instead(index):
     out = answer_question("What does section 70.11 say about reports by the pilot in command?", client=pipeline("lookup", BAD, BAD))
     assert out["status"] == "withheld" and out["message"] == NOT_ADDRESSED and out["statements"] == [] and out["passages"]
-    assert "modal word class" in out["problems"][0]
+    assert "modal word" in out["problems"][0]
 
 
-def test_summary_questions_default_to_the_funding_collection(index):
+def test_summary_questions_default_to_funding_and_see_the_whole_notice(index):
     out = answer_question("What is the award ceiling for the cooperative agreement?", client=pipeline("summary", [block("award_amount: not stated in these sources")]))
-    assert out["passages"] and all(p["id"].startswith("gg-") for p in out["passages"])
     assert out["status"] == "answered"
+    # the best match was one section of the notice; the model gets ALL of that notice's sections
+    assert [p["id"] for p in out["passages"]] == ["gg-1:3", "gg-1:4"]

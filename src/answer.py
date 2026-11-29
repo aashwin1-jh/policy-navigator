@@ -103,8 +103,8 @@ def answer(question: str, mode: str, passages: list, *, client=None, meta: dict 
     """Run Agent 1. Returns {statements, dropped, no_answer}; each statement has its citations.
     `feedback` (verifier problems from a failed first attempt) is passed on a retry."""
     retry = ("\n\nYour previous answer failed these checks:\n" + "\n".join(f"- {p}" for p in feedback)
-             + "\nFix them: keep modal words (must/shall/may/should) and numbers exactly as in the cited text, "
-             "or leave the statement out.") if feedback else ""
+             + "\nFix them: keep each modal word (must, shall, may, should, required) and every number exactly as it is in "
+             "the cited text (do not turn 'shall' into 'must'), or leave the statement out.") if feedback else ""
     content = [passage_block(p) for p in passages] + [
         {"type": "text", "text": f"{MODE_INSTRUCTIONS[mode]}\n\nQuestion: {question}{retry}"}]
     resp = call_cited(step="answer", model=config.MODEL_DEFAULT, system=SYSTEM_PROMPT, content=content,
