@@ -134,7 +134,7 @@ ANTHROPIC_API_KEY = "your-key-here"
 APP_PASSWORD = "pick-a-long-random-phrase"
 ```
 
-Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file holds summaries for 4 of the 130 documents; the Summarize button says "no saved summary" for the rest until you run `python -m src.summarize --all`.
+Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file covers all 130 documents: **124 verified summaries and 6 withheld** (the verifier rejected them twice because the summary changed a modal word, e.g. `may` or `shall`, so they show the source text only). Of the verified ones, 13 ran longer than the 3 to 6 statement target and carry a warning, and 3 cover only the first sections of a very long document. A re-run (`python -m src.summarize --all`) skips anything saved and current, withheld ones included; retry those with `--force --only <id>`.
 
 Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app has no live features.
 
