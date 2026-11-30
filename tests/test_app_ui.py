@@ -17,6 +17,8 @@ def fresh(monkeypatch, tmp_path, secrets=False):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(summary_store, "SUMMARIES_PATH", tmp_path / "summaries.json")   # never touch the real saved summaries
     at = AppTest.from_file(APP, default_timeout=90)
+    at.secrets["ANTHROPIC_API_KEY"] = ""    # blank both, so a developer's real .streamlit/secrets.toml can never leak into a test
+    at.secrets["APP_PASSWORD"] = ""
     if secrets:
         at.secrets["ANTHROPIC_API_KEY"] = "test-key-not-real"
         at.secrets["APP_PASSWORD"] = "correct horse battery"

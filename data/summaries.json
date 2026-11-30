@@ -99,6 +99,82 @@
   "url": "https://www.ecfr.gov/current/title-42/part-70",
   "warnings": []
  },
+ "ecfr-42-70:70.8": {
+  "attempts": 1,
+  "covered_sections": 1,
+  "generated_at": "2026-11-30T00:10:15+00:00",
+  "label": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+  "mode": "document_summary",
+  "partial": false,
+  "passages": [
+   {
+    "heading": "§ 70.8 Members of military and naval forces.",
+    "id": "ecfr-42-70:70.8",
+    "label": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+    "score": null,
+    "text": "The provisions of §§ 70.3, 70.4, 70.5, 70.7, and this section shall not apply to members of the military or naval forces, and medical care or hospital beneficiaries of the Army, Navy, Veterans' Administration, or Public Health Service, when traveling under competent orders: Provided, That in the case of persons otherwise subject to the provisions of § 70.5 the authority authorizing the travel requires precautions to prevent the possible transmission of infection to others during the travel period.",
+    "url": "https://www.ecfr.gov/current/title-42/part-70"
+   }
+  ],
+  "problems": [],
+  "served_by": "claude-sonnet-5-5",
+  "statements": [
+   {
+    "citations": [
+     {
+      "cited_text": "§ 70.8 Members of military and naval forces.\n",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.8",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The section is titled \"§ 70.8 Members of military and naval forces.\""
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "The provisions of §§ 70.3, 70.4, 70.5, 70.7, and this section shall not apply to members of the military or naval forces, and medical care or hospital beneficiaries of the Army, Navy, Veterans' Administration, or Public Health Service, when traveling under competent orders: Provided, That in the case of persons otherwise subject to the provisions of § 70.5 the authority authorizing the travel requires precautions to prevent the possible transmission of infection to others during the travel period.",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.8",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The provisions of §§ 70.3, 70.4, 70.5, 70.7, and this section shall not apply to members of the military or naval forces when traveling under competent orders."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "The provisions of §§ 70.3, 70.4, 70.5, 70.7, and this section shall not apply to members of the military or naval forces, and medical care or hospital beneficiaries of the Army, Navy, Veterans' Administration, or Public Health Service, when traveling under competent orders: Provided, That in the case of persons otherwise subject to the provisions of § 70.5 the authority authorizing the travel requires precautions to prevent the possible transmission of infection to others during the travel period.",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.8",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The same sentence also says these provisions shall not apply to medical care or hospital beneficiaries of the Army, Navy, Veterans' Administration, or Public Health Service, when traveling under competent orders."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "The provisions of §§ 70.3, 70.4, 70.5, 70.7, and this section shall not apply to members of the military or naval forces, and medical care or hospital beneficiaries of the Army, Navy, Veterans' Administration, or Public Health Service, when traveling under competent orders: Provided, That in the case of persons otherwise subject to the provisions of § 70.5 the authority authorizing the travel requires precautions to prevent the possible transmission of infection to others during the travel period.",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.8 Members of military and naval forces. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.8",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "A proviso says that, in the case of persons otherwise subject to the provisions of § 70.5, the authority authorizing the travel requires precautions to prevent the possible transmission of infection to others during the travel period."
+   }
+  ],
+  "status": "verified",
+  "text_hash": "0c452971be82542d",
+  "total_sections": 1,
+  "unit_id": "ecfr-42-70:70.8",
+  "url": "https://www.ecfr.gov/current/title-42/part-70",
+  "warnings": []
+ },
  "fr-2026-22775": {
   "attempts": 1,
   "covered_sections": 3,

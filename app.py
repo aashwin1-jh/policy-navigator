@@ -105,6 +105,6 @@ mermaid.initialize({{startOnLoad: true}});</script>""", height=760, scrolling=Tr
 # ---- router ----------------------------------------------------------------------------------------
 st.title("Policy & Funding Navigator")
 page = st.sidebar.radio("Page", PAGES, key="page")
-live_sidebar()
 st.warning(config.DISCLAIMER)
 _ = {"Find": find_page, "Chat": chat_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
+live_sidebar()  # drawn AFTER the page so its request counter is never a click behind

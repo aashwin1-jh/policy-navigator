@@ -4,7 +4,7 @@ import streamlit as st
 
 from src import find
 from src.render import md
-from src.ui import summary_button
+from src.ui import summary_button, summary_view
 
 EXAMPLE_SEARCHES = ["quarantine", "confidentiality of records", "award ceiling", "70.6", "airline report illness", "eligibility"]
 COLLECTIONS = {"All documents": None, "Policy (regulations and notices)": "policy", "Funding notices": "funding"}
@@ -29,19 +29,21 @@ def result_card(r: dict, tag: str, exact: bool = False) -> None:
         st.caption(meta + ("" if exact else f" · best match: {md(r['match_heading'][:70])}"))
         if not exact:
             st.markdown(md(r["snippet"]))
-        c1, c2, _ = st.columns([1, 1.4, 3])
+        c1, c2, _ = st.columns([1.5, 1.7, 1.5])
         with c1:
-            summary_button(r["id"], tag)
+            summary_button(r["id"], tag, show=False)
         with c2:
             st.button("Ask about this", key=f"ask-{tag}-{r['id']}", on_click=ask_about, args=(r["id"],),
-                      help="Chat, limited to this document (needs live features)")
+                      help="Chat, limited to this document (needs live features)", use_container_width=True)
+        summary_view(r["id"])  # full card width, not inside the narrow button column
         with st.expander("Read the full text"):
             st.text(find.unit_text(r["id"]))
 
 
 def find_page() -> None:
     s = find.stats()
-    st.caption(f"{s['documents']} documents ({', '.join(f'{n} {k}' for k, n in s['by_type'].items())}), {s['sections']} sections. "
+    plural = {"eCFR section": "eCFR sections", "Federal Register notice": "Federal Register notices", "Funding notice": "Funding notices"}
+    st.caption(f"{s['documents']} documents ({', '.join(f'{n} {plural[k]}' for k, n in s['by_type'].items())}), {s['sections']} sections. "
                "Search is free and uses no AI.")
     query = st.text_input("Search the documents", key="find_q", placeholder="e.g. quarantine, award ceiling, 70.6, tuberculosis")
     c1, c2, c3 = st.columns([2, 3, 1.5])

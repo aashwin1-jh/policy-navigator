@@ -10,6 +10,7 @@ Public documents only: the Federal Register (api), eCFR Title 42 (api) and Grant
 
 ## What it does and does NOT do
 - **Does:** classify a question (Haiku), search with BM25 (code), write a cited answer from the retrieved passages only (Sonnet), and check it (code, then Opus on flagged answers).
+- **Find** (search) uses no model. **Summarize** writes a short summary of one document through the same cited-answer and verifier path; verified summaries are saved with a hash of the document text and shown as stale if the text changes. **Chat** adds one small step (Haiku) that rewrites a follow-up into a standalone question from the earlier *questions* and source *titles* only (never earlier answer text); the rewritten question then goes through the router, retrieval, cited answer and verifier like any other, so it cannot bypass a safeguard. The rewritten question is shown to the user ("Searched for: ...").
 - **Does not:** say whether a rule applies to a person or organization, whether anyone is compliant, or what anyone should do. It does not predict future rules, use outside knowledge, browse, or take actions.
 
 ## The three safeguard layers
@@ -32,7 +33,7 @@ See `eval/results.md`. **[CHECK]** The current numbers are an unreviewed draft: 
 
 ## Security
 - The API key is read from `.env` or `st.secrets` and never written to code, logs, the app or the README. `.env` and `.streamlit/secrets.toml` are git-ignored.
-- The public app runs in browse mode (saved examples; no key online). Live mode requires a key **and** a password, is limited to 5 questions per session, and every live question is audit-logged. **[CHECK]** keep the Console spending cap low if live mode is ever hosted; share the password privately; remove the key afterwards.
+- The public app has no live features (search, saved summaries and saved examples only; no key online, and the public paths import no API library). Chat and new summaries require a key **and** a password, are limited to 5 model requests per session, and every request is audit-logged. **[CHECK]** keep the Console spending cap low if live mode is ever hosted; share the password privately; remove the key afterwards.
 - Documents and questions are treated as data: prompts tell the model to ignore instructions inside them. Document text is HTML-escaped on the static page.
 - **Audit log** (`data/output/audit_log.jsonl`): every model call (step, model requested and served, tokens, question text, passage ids). **[CHECK]** the log stores user questions; decide a retention rule and whether to hash or omit them for a real deployment.
 - Server-side refusal fallback may answer a request with a different model; the log records `served_by`.

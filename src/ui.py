@@ -71,11 +71,12 @@ def live_sidebar() -> None:
 
 
 # ---- the Summarize button -----------------------------------------------------------------------------
-def summary_button(uid: str, key: str) -> None:
-    """Shows the saved summary instantly (no API call). Generates one only when live features are unlocked."""
+def summary_button(uid: str, key: str, show: bool = True) -> None:
+    """The Summarize button. A saved summary is shown instantly (no API call); one is generated only when
+    live features are unlocked. With show=False the caller places summary_view(uid) where it wants it."""
     from src.summary_store import as_response, get_cached  # no model import
     state = f"sum:{uid}"
-    if st.button("Summarize", key=f"sumbtn-{key}-{uid}", help="A short cited summary of what this document says"):
+    if st.button("Summarize", key=f"sumbtn-{key}-{uid}", help="A short cited summary of what this document says", use_container_width=True):
         cached = get_cached(uid)
         if cached:
             st.session_state[state] = {"resp": as_response(cached), "how": f"Saved summary, generated {cached.get('generated_at', '')[:10]}."}
@@ -93,7 +94,13 @@ def summary_button(uid: str, key: str) -> None:
             st.session_state[state] = {"msg": "Question limit reached for this session."}
         else:
             st.session_state[state] = {"msg": "There is no saved summary for this document yet. Unlock live features in the sidebar to generate one."}
-    info = st.session_state.get(state)
+    if show:
+        summary_view(uid)
+
+
+def summary_view(uid: str) -> None:
+    """Display whatever the Summarize button produced for this document (full width, outside any column)."""
+    info = st.session_state.get(f"sum:{uid}")
     if not info:
         return
     if "msg" in info:

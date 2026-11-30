@@ -64,6 +64,8 @@ Documents change (**MEASURED:** the Federal Register feed moved between two inge
 | Verifier Level 2 (0.08 calls per question) | Opus 5.5 | 1,306 / 157 | $0.008 |
 | Evaluation judge (evaluation only) | Opus 5.5 | 2,055 / 151 | $0.011 |
 
+**Added features (MEASURED on a small sample):** a document summary costs about **$0.013** (4 summaries averaging 2,837 tokens in and 762 out), so summarizing all 130 documents once is about **$1.70-$2**, paid once and saved. A chat follow-up rewrite costs about **$0.0001** on top of the normal question cost. Find costs nothing: it uses no model.
+
 **About $0.016 per question** in production (no judge), **about $0.023** per evaluation question. Example: 200 questions a week is about **$3.20 a week**, or about $170 a year (**ASSUMPTION:** that volume). The whole 30-question evaluation costs roughly $0.70. Model spend is small next to the cost of the expert time needed to write and review the evaluation questions.
 
 ## 9. Rollout in three phases

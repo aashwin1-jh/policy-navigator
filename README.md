@@ -8,6 +8,15 @@ Ask a question about public health regulations or HHS funding notices and get ba
 
 Public health policy lives in long, dense documents: Federal Register notices, regulations in the CFR, and funding announcements. People need to find and understand what a document says, fast. But legal or compliance interpretation by an AI is exactly what a careful public-sector customer will not accept. So the restraint is the feature: *"Does this apply to my clinic?"* gets a refusal that still shows the relevant passages and says a qualified person must decide.
 
+## What you can do
+
+| | What it does | Needs the API? |
+|---|---|---|
+| **Find** | Keyword search over every document (eCFR sections, Federal Register notices, funding notices). Type a topic or a section number like `70.6`; filter by collection and type; read the full text in place | No: free, works on the public app |
+| **Summarize** | A button on every document: a short cited summary of what it says (3 to 6 statements; funding notices give eligibility, award, deadline and required documents), checked by the same verifier. Saved summaries show instantly | Only to create a new one |
+| **Chat** | A conversation with follow-ups ("and what about members of the military?"), optionally limited to one document. Every answer is cited; interpretive questions are refused | Yes: key + password, 5 requests per session |
+| **Examples** | Real pre-generated answers, including refusals and a not-found | No |
+
 ## The three-layer "no interpretation" design
 
 | Layer | What it does |
@@ -83,7 +92,9 @@ python -m src.ingest_ecfr                   # eCFR Title 42, Parts 2, 70, 71
 python -m src.ingest_funding --grants-gov 20
 python -m src.split                         # builds data/index/sections.jsonl
 python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
-pytest                                      # 56 offline tests, no API calls
+python -m src.summarize --all --dry-run     # how many documents still need a saved summary (spends nothing)
+python -m src.summarize --all               # create them (about $0.013 each; resumable, skips fresh ones)
+pytest                                      # 105 offline tests, no API calls
 RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
 streamlit run app.py                        # the app (browse mode)
 ```
@@ -116,20 +127,24 @@ python -m src.build_site          # rebuilds site/examples.json and docs/index.h
 ## Demo
 
 - **Static page:** `docs/index.html` (one file, no external libraries, readable on mobile) with 10 pre-generated examples. Enable GitHub Pages from the `/docs` folder.
-- **Streamlit app (`app.py`):** *Browse mode* (default, public) shows the same examples and reads saved files only: no API key, no cost. *Live mode* is off unless an API key **and** `APP_PASSWORD` are configured, then needs the password, allows 5 questions per session, and audit-logs every question. For local live mode, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
+- **Streamlit app (`app.py`):** pages **Find**, **Chat**, **Examples**, **Evaluation** and **About**. The *public* parts (Find, saved summaries, Examples) read saved files only: no API key, no cost, and they import no API library (a test checks that in a fresh process). The *live* parts (Chat, and summaries for documents without a saved one) are off unless an API key **and** `APP_PASSWORD` are configured; they then need the password, allow 5 model requests per session (a chat question or a new summary each counts as one), and audit-log every request. For local live features, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
 
 ```toml
 ANTHROPIC_API_KEY = "your-key-here"
 APP_PASSWORD = "pick-a-long-random-phrase"
 ```
 
-Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app stays in browse mode.
+Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file holds summaries for 4 of the 130 documents; the Summarize button says "no saved summary" for the rest until you run `python -m src.summarize --all`.
+
+Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app has no live features.
 
 ## Limitations
 
 - **Keyword search can miss paraphrases** and long documents can crowd the top results (the 12,000-word dog-import section is 45 chunks). Embeddings or query expansion would help; the hit rate above shows how often it matters.
 - **The code verifier catches added or changed modal words, not dropped ones** (`as may be necessary` became `as is necessary` in one earlier run; the Opus judge caught it, the code did not).
 - **Summary mode** reads a notice's synopsis fields from Grants.gov, not the full NOFO PDF.
+- **Summaries and follow-up rewriting are not part of the 30-question evaluation.** Summaries pass the same code checks (citations, numbers, modal words, advice language) and I read the first few by hand, but there is no measured faithfulness rate for them yet. The chat's follow-up rewriter once added a section number from the model's own memory (it was right, and the "Searched for:" line shows it, but the prompt now forbids it).
+- Very long documents (the 12,000-word dog-import section) are summarized from their first sections and labeled partial.
 - Documents change; the index is a snapshot. Dates and amounts are only as current as the snapshot.
 - The corpus is a small sample (3 CFR parts with 92 sections, 18 Federal Register notices, 20 funding notices).
 - Not legal advice. A qualified person must interpret these documents.
