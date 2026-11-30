@@ -63,7 +63,7 @@ Hard failures are **never** rescued by the judge: a modal word not in the cited 
 
 ## Data
 
-All public, no keys needed: the **Federal Register API** (48 recent notices from the CDC, HRSA and SAMHSA; the guide's "Public Health Service" agency page mostly holds 2004-2022 documents, so `--agencies public-health-service` is available but not the default), the **eCFR API** (42 CFR Parts 2, 70 and 71, with section numbers kept) and the **Grants.gov API** (20 HHS funding opportunities: eligibility, award amounts, dates, description). PDFs you download by hand into `data/raw/funding/` are also supported (`--pdfs`).
+All public, no keys needed: the **Federal Register API** (the committed snapshot holds **18** notices: 16 from the CDC and 2 from HRSA, because an earlier ingest stopped early and went unnoticed; the evaluation ran on exactly this snapshot. `src.ingest_fr` now verifies and prints its per-agency counts and exits with an error if anything failed, and a complete run fetches up to 48 across the CDC, HRSA and SAMHSA. The guide's "Public Health Service" agency page mostly holds 2004-2022 documents, so `--agencies public-health-service` is available but not the default), the **eCFR API** (42 CFR Parts 2, 70 and 71, with section numbers kept) and the **Grants.gov API** (20 HHS funding opportunities: eligibility, award amounts, dates, description). PDFs you download by hand into `data/raw/funding/` are also supported (`--pdfs`).
 
 `data/index/sections.jsonl` (422 sections) is committed as the frozen snapshot the evaluation ran against: the Federal Register and Grants.gov change daily, so a fresh ingest gives a different corpus.
 
@@ -131,7 +131,7 @@ Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file 
 - **The code verifier catches added or changed modal words, not dropped ones** (`as may be necessary` became `as is necessary` in one earlier run; the Opus judge caught it, the code did not).
 - **Summary mode** reads a notice's synopsis fields from Grants.gov, not the full NOFO PDF.
 - Documents change; the index is a snapshot. Dates and amounts are only as current as the snapshot.
-- The corpus is a small sample (3 CFR parts, 48 notices, 20 funding notices).
+- The corpus is a small sample (3 CFR parts with 92 sections, 18 Federal Register notices, 20 funding notices).
 - Not legal advice. A qualified person must interpret these documents.
 
 ## Documents

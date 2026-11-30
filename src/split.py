@@ -116,6 +116,9 @@ def build_index() -> list:
 
 def main() -> None:
     sections = build_index()
+    docs = {(s["source_type"], s["doc_id"]) for s in sections}
+    print("documents per source:", dict(Counter(t for t, _ in docs)),
+          "(eCFR counts parts as documents; compare with what you meant to ingest)")
     print("sections per collection:", dict(Counter(s["collection"] for s in sections)))
     print("by source:", dict(Counter(s["source_type"] for s in sections)))
     words = sorted(word_count(s["text"]) for s in sections)

@@ -57,19 +57,23 @@ def _bm25(collection):
     key = (str(config.INDEX_PATH), config.INDEX_PATH.stat().st_mtime, collection)
     if key not in _cache:
         secs = [s for s in load_sections() if collection in (None, s["collection"])]
+        corpus = [_index_text(s) for s in secs]
         _cache.clear()
-        _cache[key] = (secs, BM25Plus([_index_text(s) for s in secs]) if secs else None)
+        _cache[key] = (secs, BM25Plus(corpus) if secs else None, [set(doc) for doc in corpus])
     return _cache[key]
 
 
 def search(query: str, collection: str = None, k: int = config.TOP_K) -> list:
     """Top-k sections for the query, each with its score; sections with no matching term are omitted."""
-    secs, bm25 = _bm25(collection)
+    secs, bm25, doc_tokens = _bm25(collection)
     tokens = tokenize(query)
     if not secs or not tokens:
         return []
     scores = bm25.get_scores(tokens)
-    ranked = sorted(range(len(secs)), key=lambda i: scores[i], reverse=True)[:k]
+    wanted = set(tokens)
+    # BM25Plus gives every document a small positive score, even one with none of the query words;
+    # keep only sections that actually contain at least one of them
+    ranked = [i for i in sorted(range(len(secs)), key=lambda i: scores[i], reverse=True) if doc_tokens[i] & wanted][:k]
     return [{**secs[i], "score": round(float(scores[i]), 3)} for i in ranked if scores[i] > 0]
 
 

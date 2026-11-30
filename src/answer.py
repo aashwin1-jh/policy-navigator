@@ -27,6 +27,10 @@ NOT_STATED = "not stated in these sources"
 MODE_INSTRUCTIONS = {
     "lookup": "Mode: lookup. Quote and cite what the documents say that answers the question.",
     "plain_language": "Mode: plain_language. Rewrite what the documents say in simpler words, keeping every obligation, condition, exception, number and date.",
+    "document_summary": ("Mode: document_summary. Summarize what the document says in 3 to 6 short statements, each one "
+                         "restating something the document says (what it requires, permits, provides, defines or lists), "
+                         "each with a citation. Use the document's own modal words (must, shall, may, should, required) and "
+                         "exact numbers and dates. Do not add advice, opinion, examples, or any statement about who it applies to."),
     "summary": ("Mode: summary. Answer with exactly one field per line in the format 'field: value' for these fields: "
                 + ", ".join(SUMMARY_FIELDS) + f". Write '{NOT_STATED}' when a field is absent. Cite the source of each value."),
 }

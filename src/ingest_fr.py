@@ -55,30 +55,50 @@ def clean_fr_text(raw: str) -> str:
     return "\n\n".join(re.sub(r"\s+", " ", p) for p in paragraphs if p.strip())
 
 
-def fetch(limit: int, agencies: list) -> int:
-    """Cache up to `limit` documents (split evenly across agencies). Returns files saved."""
+def fetch(limit: int, agencies: list) -> dict:
+    """Cache up to `limit` documents (split evenly across agencies) and VERIFY the result.
+
+    One failed document no longer stops the run; every failure is collected. At the end the
+    per-agency counts are printed and a SystemExit with a non-zero status is raised if anything
+    failed, so a partial download can never look like a complete one.
+    """
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     per_agency = max(1, limit // len(agencies))
-    saved = skipped = 0
+    counts = {a: {"wanted": 0, "ok": 0} for a in agencies}
+    failures = []
     for agency in agencies:
-        for meta in list_documents(agency, per_agency):
-            path = OUT_DIR / f"{meta['document_number']}.json"
+        metas = list_documents(agency, per_agency)
+        counts[agency]["wanted"] = len(metas)
+        for meta in metas:
+            number, path = meta["document_number"], OUT_DIR / f"{meta['document_number']}.json"
             if path.exists():
-                skipped += 1
-                print(f"already cached: {meta['document_number']}")
+                counts[agency]["ok"] += 1
+                print(f"already cached: {number}")
                 continue
-            resp = requests.get(meta["raw_text_url"], timeout=30)
-            resp.raise_for_status()
-            doc = {"id": f"fr-{meta['document_number']}", "collection": "policy", "source_type": "federal_register",
+            try:
+                resp = requests.get(meta["raw_text_url"], timeout=30)
+                resp.raise_for_status()
+            except requests.RequestException as err:
+                failures.append(f"{number} ({agency}): {err}")
+                print(f"FAILED: {number}: {err}")
+                continue
+            doc = {"id": f"fr-{number}", "collection": "policy", "source_type": "federal_register",
                    "title": meta["title"], "date": meta["publication_date"], "url": meta["html_url"],
-                   "document_number": meta["document_number"], "doc_type": meta["type"], "agency": agency,
+                   "document_number": number, "doc_type": meta["type"], "agency": agency,
                    "abstract": meta.get("abstract"), "text": clean_fr_text(resp.text)}
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=2))
-            saved += 1
-            print(f"saved: {meta['document_number']}  {meta['publication_date']}  {meta['title'][:70]}")
+            counts[agency]["ok"] += 1
+            print(f"saved: {number}  {meta['publication_date']}  {meta['title'][:70]}")
             time.sleep(1)  # be polite to the server
-    print(f"done: {saved} saved, {skipped} already cached ({OUT_DIR})")
-    return saved
+    total_ok = sum(c["ok"] for c in counts.values())
+    print("\nper agency (have / wanted):")
+    for agency, c in counts.items():
+        print(f"  {agency}: {c['ok']} / {c['wanted']}")
+    print(f"done: {total_ok} documents in {OUT_DIR}")
+    if failures:
+        raise SystemExit(f"\n{len(failures)} document(s) failed, so the cache is INCOMPLETE:\n  " + "\n  ".join(failures)
+                         + "\nRe-run the same command: documents already saved are skipped.")
+    return counts
 
 
 def main() -> None:

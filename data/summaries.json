@@ -1,0 +1,425 @@
+{
+ "ecfr-42-70:70.12": {
+  "attempts": 1,
+  "covered_sections": 1,
+  "generated_at": "2026-11-30T00:02:42+00:00",
+  "label": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+  "mode": "document_summary",
+  "partial": false,
+  "passages": [
+   {
+    "heading": "§ 70.12 Medical examinations.",
+    "id": "ecfr-42-70:70.12",
+    "label": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+    "score": null,
+    "text": "(a) The Director may require an individual to undergo a medical examination as part of a Federal order for quarantine, isolation, or conditional release for a quarantinable communicable disease.\n\n(b) The Director shall promptly arrange for the medical examination to be conducted when one is required under this section and shall as part of the Federal order advise the individual that the medical examination shall be conducted by an authorized and licensed health worker, and with prior informed consent.\n\n(c) As part of the medical examination, the Director may require an individual to provide information and undergo such testing as may be reasonably necessary to diagnose or confirm the presence or extent of infection with a quarantinable communicable disease.\n\n(d) Individuals reasonably believed to be infected based on the results of a medical examination may be isolated, or if such results are inconclusive or unavailable, individuals may be quarantined or conditionally released in accordance with this part.",
+    "url": "https://www.ecfr.gov/current/title-42/part-70"
+   }
+  ],
+  "problems": [],
+  "served_by": "claude-sonnet-5-5",
+  "statements": [
+   {
+    "citations": [
+     {
+      "cited_text": "(a) The Director may require an individual to undergo a medical examination as part of a Federal order for quarantine, isolation, or conditional release for a quarantinable communicable disease.\n\n",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The Director may require an individual to undergo a medical examination as part of a Federal order for quarantine, isolation, or conditional release for a quarantinable communicable disease."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "(b) The Director shall promptly arrange for the medical examination to be conducted when one is required under this section and shall as part of the Federal order advise the individual that the medical examination shall be conducted by an authorized and licensed health worker, and with prior informed consent.\n\n",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The Director shall promptly arrange for the medical examination to be conducted when one is required under this section."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "(b) The Director shall promptly arrange for the medical examination to be conducted when one is required under this section and shall as part of the Federal order advise the individual that the medical examination shall be conducted by an authorized and licensed health worker, and with prior informed consent.\n\n",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "The Director shall, as part of the Federal order, advise the individual that the medical examination shall be conducted by an authorized and licensed health worker, and with prior informed consent."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "(c) As part of the medical examination, the Director may require an individual to provide information and undergo such testing as may be reasonably necessary to diagnose or confirm the presence or extent of infection with a quarantinable communicable disease.\n\n",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "As part of the medical examination, the Director may require an individual to provide information and undergo such testing as may be reasonably necessary to diagnose or confirm the presence or extent of infection with a quarantinable communicable disease."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "(d) Individuals reasonably believed to be infected based on the results of a medical examination may be isolated, or if such results are inconclusive or unavailable, individuals may be quarantined or conditionally released in accordance with this part.",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "Individuals reasonably believed to be infected based on the results of a medical examination may be isolated."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "(d) Individuals reasonably believed to be infected based on the results of a medical examination may be isolated, or if such results are inconclusive or unavailable, individuals may be quarantined or conditionally released in accordance with this part.",
+      "document_title": "42 CFR Part 70 - Interstate Quarantine, § 70.12 Medical examinations. (eCFR, as of 2026-11-25)",
+      "passage_index": 0,
+      "section_id": "ecfr-42-70:70.12",
+      "url": "https://www.ecfr.gov/current/title-42/part-70"
+     }
+    ],
+    "text": "If such results are inconclusive or unavailable, individuals may be quarantined or conditionally released in accordance with this part."
+   }
+  ],
+  "status": "verified",
+  "text_hash": "22967b125ac1d116",
+  "total_sections": 1,
+  "unit_id": "ecfr-42-70:70.12",
+  "url": "https://www.ecfr.gov/current/title-42/part-70",
+  "warnings": []
+ },
+ "fr-2026-22775": {
+  "attempts": 1,
+  "covered_sections": 3,
+  "generated_at": "2026-11-30T00:02:47+00:00",
+  "label": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health (Federal Register notice, 2026-11-09)",
+  "mode": "document_summary",
+  "partial": false,
+  "passages": [
+   {
+    "heading": "Centers for Disease Control and Prevention",
+    "id": "fr-2026-22775:1",
+    "label": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+    "score": null,
+    "text": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health\n\nAGENCY: Centers for Disease Control and Prevention (CDC), Department of Health and Human Services (HHS).\n\nACTION: Notice of meeting.\n\nSUMMARY: In accordance with the Federal Advisory Committee Act, the Centers for Disease Control and Prevention (CDC) announces the following meeting of the Advisory Board on Radiation and Worker Health (ABRWH). This is a virtual meeting. It is open to the public, limited only by the space available and the number of audio conference lines and internet conference access, with a public comment period. The public is welcome to submit written comments in advance of the meeting, to the contact person below. The public is also welcome to listen to the meeting by joining the audio conference (information below). The audio conference line has 150 ports for callers.\n\nDATES: The meeting will be held on December 2, 2026, from 10 a.m. to 6:15 p.m., EST and a public comment session will be held at 5:15 p.m., EST, and will conclude at 6:15 p.m., EST, or following the final call for public comment, whichever comes first. Written comments must be received on or before November 19, 2026.",
+    "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+   },
+   {
+    "heading": "Addresses",
+    "id": "fr-2026-22775:2",
+    "label": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Addresses (Federal Register, 2026-11-09)",
+    "score": null,
+    "text": "ADDRESSES: You may submit comments by mail to: Rashaun Roberts, Ph.D., Designated Federal Officer, National Institute for Occupational Safety and Health, Centers for Disease Control and Prevention, 1090 Tusculum Avenue, Mailstop C-24, Cincinnati, Ohio 45226. Email: [email address omitted]. Written comments received in advance of the meeting will be included in the official record of the meeting. Meeting Information: The USA toll-free dial-in numbers are: +1 404 718 3800 (U.S. East Coast) and +1 888 994 4478 (U.S West Coast), passcode 792 701 067#. The meeting ID is: 290 652 778 894 9670; passcode is 4T4aq29X; and the Web conference by Teams meeting connection is: https://teams.microsoft.com/meet/2906527788949670?p=4sri51vlDfNwtk0bqZ.\n\nFOR FURTHER INFORMATION CONTACT: Rashaun Roberts, Ph.D., Designated Federal Officer, National Institute for Occupational Safety and Health, Centers for Disease Control and Prevention, 1090 Tusculum Avenue, Mailstop C-24, Cincinnati, Ohio 45226, Telephone: (513) 533-6800, Email: [email address omitted].",
+    "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+   },
+   {
+    "heading": "Supplementary Information",
+    "id": "fr-2026-22775:3",
+    "label": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Supplementary Information (Federal Register, 2026-11-09)",
+    "score": null,
+    "text": "SUPPLEMENTARY INFORMATION: Background: The Advisory Board was established under the Energy Employees Occupational Illness Compensation Program Act of 2000 to advise the President on a variety of policy and technical functions required to implement and effectively manage the compensation program. Key functions of the Advisory Board include providing advice on the development of probability of causation guidelines, which have been promulgated by the Department of Health and Human Services (HHS) as a final rule; advice on methods of dose reconstruction, which have also been promulgated by HHS as a final rule; advice on the scientific validity and quality of dose estimation and reconstruction efforts being performed for purposes of the compensation program; and advice on petitions to add classes of workers to the Special Exposure Cohort (SEC). In December 2000, the President delegated responsibility for funding, staffing, and operating the Advisory Board to HHS, which subsequently delegated this authority to the CDC. NIOSH implements this responsibility for CDC. The charter was issued on August 3, 2001, renewed at appropriate intervals, and rechartered under Executive Order 14109 (September 29, 2023) on March 22, 2024. Unless continued by the President, the Advisory Board will terminate on September 30, 2027, consistent with Executive Order 14354 of September 29, 2025. Purpose: The Advisory Board is charged with a) providing advice to the Secretary, HHS, on the development of guidelines under Executive Order 13179; b) providing advice to the Secretary, HHS, on the scientific validity and quality of dose reconstruction efforts performed for this program; and c) upon request by the Secretary, HHS, advising the Secretary on whether there is a class of employees at any Department of Energy facility who were exposed to radiation but for whom it is not feasible to estimate their radiation dose, and on whether there is reasonable likelihood that such radiation doses may have endangered the health of members of this class. Matters to be Considered: The agenda will include discussions on the following: NIOSH program, Department of Labor, Department of Energy, and Special Exposure Cohort (SEC) petitions status updates; procedure reviews finalization/document approvals; IREP Rounding Update; United Nuclear Corporation SEC #00267 Petition Evaluation Report and Board Work Session. Agenda items are subject to change as priorities dictate. For additional information, please contact Toll Free 1-800-232-4636. The Director, Office of Strategic Business Initiatives, Office of the Chief Operating Officer, Centers for Disease Control and Prevention, has been delegated the authority to sign Federal Register notices pertaining to announcements of meetings and other committee management activities, for both the Centers for Disease Control and Prevention and the Agency for Toxic Substances and Disease Registry.\n\nKalwant Smagh, Director, Office of Strategic Business Initiatives, Office of the Chief Operating Officer, Centers for Disease Control and Prevention. [FR Doc. 2026-22775 Filed 11-6-26; 8:45 am] BILLING CODE 4163-18-P",
+    "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+   }
+  ],
+  "problems": [],
+  "served_by": "claude-sonnet-5-5",
+  "statements": [
+   {
+    "citations": [
+     {
+      "cited_text": "SUMMARY: In accordance with the Federal Advisory Committee Act, the Centers for Disease Control and Prevention (CDC) announces the following meeting of the Advisory Board on Radiation and Worker Health (ABRWH). ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+      "passage_index": 0,
+      "section_id": "fr-2026-22775:1",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "In accordance with the Federal Advisory Committee Act, the CDC announces a meeting of the Advisory Board on Radiation and Worker Health (ABRWH)."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "This is a virtual meeting. It is open to the public, limited only by the space available and the number of audio conference lines and internet conference access, with a public comment period. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+      "passage_index": 0,
+      "section_id": "fr-2026-22775:1",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "This is a virtual meeting. It is open to the public, limited only by the space available and the number of audio conference lines and internet conference access, with a public comment period."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "DATES: The meeting will be held on December 2, 2026, from 10 a.m. to 6:15 p.m., EST and a public comment session will be held at 5:15 p.m., EST, and will conclude at 6:15 p.m., EST, or following the final call for public comment, whichever comes first. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+      "passage_index": 0,
+      "section_id": "fr-2026-22775:1",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "The meeting will be held on December 2, 2026, from 10 a.m. to 6:15 p.m., EST. A public comment session will be held at 5:15 p.m., EST, and will conclude at 6:15 p.m., EST, or following the final call for public comment, whichever comes first."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Written comments must be received on or before November 19, 2026.",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+      "passage_index": 0,
+      "section_id": "fr-2026-22775:1",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "Written comments must be received on or before November 19, 2026."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Addresses\nADDRESSES: You may submit comments by mail to: Rashaun Roberts, Ph.D., Designated Federal Officer, National Institute for Occupational Safety and Health, Centers for Disease Control and Prevention, 1090 Tusculum Avenue, Mailstop C-24, Cincinnati, Ohio 45226. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Addresses (Federal Register, 2026-11-09)",
+      "passage_index": 1,
+      "section_id": "fr-2026-22775:2",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "Comments may be submitted by mail to Rashaun Roberts, Ph.D., Designated Federal Officer, National Institute for Occupational Safety and Health, Centers for Disease Control and Prevention, 1090 Tusculum Avenue, Mailstop C-24, Cincinnati, Ohio 45226."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Written comments received in advance of the meeting will be included in the official record of the meeting. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Addresses (Federal Register, 2026-11-09)",
+      "passage_index": 1,
+      "section_id": "fr-2026-22775:2",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "Written comments received in advance of the meeting will be included in the official record of the meeting."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "The public is also welcome to listen to the meeting by joining the audio conference (information below). The audio conference line has 150 ports for callers.\n\n",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Centers for Disease Control and Prevention (Federal Register, 2026-11-09)",
+      "passage_index": 0,
+      "section_id": "fr-2026-22775:1",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "The public is welcome to listen to the meeting by joining the audio conference. The audio conference line has 150 ports for callers."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Meeting Information: The USA toll-free dial-in numbers are: +1 404 718 3800 (U.S. East Coast) and +1 888 994 4478 (U.S West Coast), passcode 792 701 067#. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Addresses (Federal Register, 2026-11-09)",
+      "passage_index": 1,
+      "section_id": "fr-2026-22775:2",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "The USA toll-free dial-in numbers are +1 404 718 3800 (U.S. East Coast) and +1 888 994 4478 (U.S West Coast)."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Matters to be Considered: The agenda will include discussions on the following: NIOSH program, Department of Labor, Department of Energy, and Special Exposure Cohort (SEC) petitions status updates; procedure reviews finalization/document approvals; IREP Rounding Update; United Nuclear Corporation SEC #00267 Petition Evaluation Report and Board Work Session. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Supplementary Information (Federal Register, 2026-11-09)",
+      "passage_index": 2,
+      "section_id": "fr-2026-22775:3",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "The agenda will include discussions on the following: NIOSH program, Department of Labor, Department of Energy, and Special Exposure Cohort (SEC) petitions status updates; procedure reviews finalization/document approvals; IREP Rounding Update; United Nuclear Corporation SEC #00267 Petition Evaluation Report and Board Work Session."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Agenda items are subject to change as priorities dictate. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Supplementary Information (Federal Register, 2026-11-09)",
+      "passage_index": 2,
+      "section_id": "fr-2026-22775:3",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "Agenda items are subject to change as priorities dictate."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Supplementary Information\nSUPPLEMENTARY INFORMATION: Background: The Advisory Board was established under the Energy Employees Occupational Illness Compensation Program Act of 2000 to advise the President on a variety of policy and technical functions required to implement and effectively manage the compensation program. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Supplementary Information (Federal Register, 2026-11-09)",
+      "passage_index": 2,
+      "section_id": "fr-2026-22775:3",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "The Advisory Board was established under the Energy Employees Occupational Illness Compensation Program Act of 2000 to advise the President on a variety of policy and technical functions required to implement and effectively manage the compensation program."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Unless continued by the President, the Advisory Board will terminate on September 30, 2027, consistent with Executive Order 14354 of September 29, 2025. ",
+      "document_title": "Meeting of the Advisory Board on Radiation and Worker Health, National Institute for Occupational Safety and Health - Supplementary Information (Federal Register, 2026-11-09)",
+      "passage_index": 2,
+      "section_id": "fr-2026-22775:3",
+      "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational"
+     }
+    ],
+    "text": "Unless continued by the President, the Advisory Board will terminate on September 30, 2027, consistent with Executive Order 14354 of September 29, 2025."
+   }
+  ],
+  "status": "verified",
+  "text_hash": "d468cdbed5950e39",
+  "total_sections": 3,
+  "unit_id": "fr-2026-22775",
+  "url": "https://www.federalregister.gov/documents/2026/11/09/2026-22775/meeting-of-the-advisory-board-on-radiation-and-worker-health-national-institute-for-occupational",
+  "warnings": []
+ },
+ "gg-337086": {
+  "attempts": 1,
+  "covered_sections": 5,
+  "generated_at": "2026-11-30T00:02:53+00:00",
+  "label": "Public Health Crisis Response Cooperative Agreement (Funding notice, 2022-01-13)",
+  "mode": "summary",
+  "partial": false,
+  "passages": [
+   {
+    "heading": "Overview (part 2 of 2)",
+    "id": "gg-337086:1#2",
+    "label": "Public Health Crisis Response Cooperative Agreement - Overview (part 2 of 2) (Grants.gov funding notice, 2022-01-13)",
+    "score": null,
+    "text": "Since this NOFO is designed to collect applications prior to a PHE, applicants are encouraged to submit work plans and budgets that demonstrate their ability to respond to a PHE. COVID-19 public health response plans, such as plans funded under CDC-RFA-TP18-1802 in 2020 are acceptable for this purpose. If this NOFO is funded for a specific PHE, CDC will develop supplemental guidance that outlines additional work plan and budget requirements tailored to the emergency.\nThis NOFO is not a capacity-building funding mechanism, and it is not intended to create or establish new public health (PH) emergency management programs. It may be used to re- establish capacity lost or diminished because of the public health crisis. It is designed to support the surge needs of existing programs responding to a significant PHE. CDC will provide supplemental guidance to entities on the ABU list when this NOFO is activated regarding specific activities intended to address the emergency.\n\nCDC has strong relationships with governmental PH departments, community-based organizations, and other domestic partners and supports them for planning, capacity-building, preparedness, and response to PHEs. This NOFO complements these ongoing capacity-building preparedness and response programs by providing a mechanism for CDC to rapidly mobilize and fund PH organizations for specific response needs. Applicants must describe how this funding will not duplicate or supplant other federal funding.\n\nUpon occurrence of a PHE, CDC can rapidly fund specific applicants to accelerate public health crisis response activities such as coordinating emergency operations, hiring surge staff, and conducting needs assessments to determine the resources necessary to address the public health crisis. The NOFO also provides funding for specialized public health emergency response activities tailored to the specific public health crisis.",
+    "url": "https://www.grants.gov/search-results-detail/337086"
+   },
+   {
+    "heading": "Eligibility",
+    "id": "gg-337086:2",
+    "label": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+    "score": null,
+    "text": "This NOFO is intended for states, political subdivisions of states, and other public entities as specified in section 317(a) of the Public Health Service Act (42 USC § 247(b)). It targets public health organizations that serve state, tribal, local, and territorial populations and are constitutionally empowered to protect the health and welfare of their respective communities, focused on executing emergency preparedness and response services. To demonstrate existing capacity for public health emergency management, applicants must submit their response organizational charts and work plans. If these documents are not submitted, the application will be considered non-responsive and will receive no further review. Local government organizations or their bona fide agents must:Serve a county population of 2 million or more or serve a city population of 400,000 or more. Populations for county and city jurisdictions are based on the following 2021 U.S. Census resources:City and Town Population Totals: 2020-2021 (census.gov) U.S. Census – Annual Estimates of the Resident Population for Incorporated Places, Ranked by July 1, 2021, Population: April 1, 2020, to July 1, 2021County Population Totals: 2020-2021 (census.gov) U.S. Census – Annual Estimates for 2021Sources may be updated as census data change over timeLocal jurisdictions that meet population requirements are listed in Attachment A.Tribal governments or their bona fide agents must be federally recognized and:Serve a population of 50,000 or more.CDC will reopen this announcement periodically over the five-year NOFO period to accommodate population changes and ensure we maintain a current roster of eligible jurisdictions for emergency response. Sources for future postings of this NOFO will be based on the latest census data and may change over time.The anticipated dates for reposting are noted below. Applicants will have 60 days to submit an application.July 2024July 2025July 2026\nEligible applicant types: Special district governments; Native American tribal governments (Federally recognized); County governments; State governments; Others (see text field entitled \"Additional Information on Eligibility\" for clarification); City or township governments",
+    "url": "https://www.grants.gov/search-results-detail/337086"
+   },
+   {
+    "heading": "Award information",
+    "id": "gg-337086:3",
+    "label": "Public Health Crisis Response Cooperative Agreement - Award information (Grants.gov funding notice, 2022-01-13)",
+    "score": null,
+    "text": "Estimated total program funding: $500,000,000\nAward ceiling: $5,000,000\nAward floor: $50,000\nExpected number of awards: 113\nCost sharing or matching required: not listed",
+    "url": "https://www.grants.gov/search-results-detail/337086"
+   },
+   {
+    "heading": "Key dates",
+    "id": "gg-337086:4",
+    "label": "Public Health Crisis Response Cooperative Agreement - Key dates (Grants.gov funding notice, 2022-01-13)",
+    "score": null,
+    "text": "Posted date: January 13, 2022\nApplication due date: February 11, 2027\nArchive date: March 1, 2027",
+    "url": "https://www.grants.gov/search-results-detail/337086"
+   }
+  ],
+  "problems": [],
+  "served_by": "claude-sonnet-5-5",
+  "statements": [
+   {
+    "citations": [
+     {
+      "cited_text": "Eligibility\nThis NOFO is intended for states, political subdivisions of states, and other public entities as specified in section 317(a) of the Public Health Service Act (42 USC § 247(b)). ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 2,
+      "section_id": "gg-337086:2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     },
+     {
+      "cited_text": "Local government organizations or their bona fide agents must:Serve a county population of 2 million or more or serve a city population of 400,000 or more. ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 2,
+      "section_id": "gg-337086:2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     },
+     {
+      "cited_text": "Populations for county and city jurisdictions are based on the following 2021 U.S. Census resources:City and Town Population Totals: 2020-2021 (census.gov) U.S. Census – Annual Estimates of the Resident Population for Incorporated Places, Ranked by July 1, 2021, Population: April 1, 2020, to July 1, 2021County Population Totals: 2020-2021 (census.gov) U.S. Census – Annual Estimates for 2021Sources may be updated as census data change over timeLocal jurisdictions that meet population requirements are listed in Attachment A.Tribal governments or their bona fide agents must be federally recognized and:Serve a population of 50,000 or more.CDC will reopen this announcement periodically over the five-year NOFO period to accommodate population changes and ensure we maintain a current roster of eligible jurisdictions for emergency response. ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 2,
+      "section_id": "gg-337086:2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     }
+    ],
+    "text": "eligibility: This NOFO is intended for states, political subdivisions of states, and other public entities as specified in section 317(a) of the Public Health Service Act (42 USC § 247(b)). Local government organizations or their bona fide agents must serve a county population of 2 million or more or serve a city population of 400,000 or more. Tribal governments or their bona fide agents must be federally recognized and serve a population of 50,000 or more."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Award information\nEstimated total program funding: $500,000,000\nAward ceiling: $5,000,000\nAward floor: $50,000\nExpected number of awards: 113\nCost sharing or matching required: not listed",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Award information (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 3,
+      "section_id": "gg-337086:3",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     }
+    ],
+    "text": "award_amount: Estimated total program funding: $500,000,000. Award ceiling: $5,000,000. Award floor: $50,000. Expected number of awards: 113. Cost sharing or matching required: not listed."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "Key dates\nPosted date: January 13, 2022\nApplication due date: February 11, 2027\nArchive date: March 1, 2027",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Key dates (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 4,
+      "section_id": "gg-337086:4",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     }
+    ],
+    "text": "deadline: Application due date: February 11, 2027."
+   },
+   {
+    "citations": [
+     {
+      "cited_text": "To demonstrate existing capacity for public health emergency management, applicants must submit their response organizational charts and work plans. ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 2,
+      "section_id": "gg-337086:2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     },
+     {
+      "cited_text": "If these documents are not submitted, the application will be considered non-responsive and will receive no further review. ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Eligibility (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 2,
+      "section_id": "gg-337086:2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     },
+     {
+      "cited_text": "Overview (part 2 of 2)\nSince this NOFO is designed to collect applications prior to a PHE, applicants are encouraged to submit work plans and budgets that demonstrate their ability to respond to a PHE. ",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Overview (part 2 of 2) (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 1,
+      "section_id": "gg-337086:1#2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     },
+     {
+      "cited_text": "Applicants must describe how this funding will not duplicate or supplant other federal funding.\n\n",
+      "document_title": "Public Health Crisis Response Cooperative Agreement - Overview (part 2 of 2) (Grants.gov funding notice, 2022-01-13)",
+      "passage_index": 1,
+      "section_id": "gg-337086:1#2",
+      "url": "https://www.grants.gov/search-results-detail/337086"
+     }
+    ],
+    "text": "required_documents: To demonstrate existing capacity for public health emergency management, applicants must submit their response organizational charts and work plans. If these documents are not submitted, the application will be considered non-responsive and will receive no further review. Applicants are encouraged to submit work plans and budgets that demonstrate their ability to respond to a PHE. Applicants must describe how this funding will not duplicate or supplant other federal funding."
+   }
+  ],
+  "status": "verified",
+  "text_hash": "743b6859444e74fc",
+  "total_sections": 5,
+  "unit_id": "gg-337086",
+  "url": "https://www.grants.gov/search-results-detail/337086",
+  "warnings": []
+ }
+}

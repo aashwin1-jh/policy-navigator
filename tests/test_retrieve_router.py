@@ -39,6 +39,13 @@ def test_collection_filter_and_empty_queries(index):
     assert search("the of and") == [] and search("zzzzqqq") == []
 
 
+def test_sections_without_any_query_word_are_never_returned(index):
+    ids = top_ids("tuberculosis")                       # the word appears in one section only
+    assert ids == ["fr-2026-1:1"]
+    # 'quarantine' is in Part 70's title, so both Part 70 sections qualify, plus the one tuberculosis notice; nothing else
+    assert set(top_ids("tuberculosis quarantine")) == {"fr-2026-1:1", "ecfr-42-70:70.6", "ecfr-42-70:70.11"}
+
+
 def test_every_result_carries_label_url_and_score(index):
     first = search("quarantine detention", k=1)[0]
     assert first["label"].startswith("42 CFR Part 70") and first["url"] and first["score"] > 0
