@@ -11,6 +11,7 @@ from src import config
 from src.answer import answer
 from src.retrieve import document_sections, search
 from src.router import route
+from src.summarize import passages_for
 from src.verify import verify
 
 REFUSAL = ("I can show you what these documents say, but I can't tell you whether or how they apply to your "
@@ -29,9 +30,13 @@ def _view(sec: dict) -> dict:
             "text": sec["text"], "score": sec.get("score")}
 
 
-def answer_question(question: str, collection: str = None, *, client=None, use_level2: bool = True) -> dict:
+def answer_question(question: str, collection: str = None, *, client=None, use_level2: bool = True,
+                    scope_unit: str = None) -> dict:
     """Run the whole pipeline for one question. Always returns a dict with a `status`:
-    answered | refused | not_addressed | withheld | out_of_scope."""
+    answered | refused | not_addressed | withheld | out_of_scope.
+
+    `scope_unit` (a document id from src.find) limits the question to that one document: its own
+    text is used instead of search results. The router, refusal paths and verifier still apply."""
     served = {}
     meta = {}
     rt = route(question, client=client, meta=meta)
@@ -43,9 +48,12 @@ def answer_question(question: str, collection: str = None, *, client=None, use_l
         return {**out, "status": "out_of_scope", "message": OUT_OF_SCOPE}
     if cat == "summary" and collection is None:
         collection = "funding"  # structured summaries are about funding notices
-    hits = search(question, collection, k=config.TOP_K)
-    if cat == "summary" and hits:  # summarizing a notice: give the model the whole notice, not just top slices
-        hits = document_sections(hits[0]["doc_id"]) or hits
+    if scope_unit:
+        hits = passages_for(scope_unit)[0]  # the chosen document only
+    else:
+        hits = search(question, collection, k=config.TOP_K)
+        if cat == "summary" and hits:  # summarizing a notice: give the model the whole notice, not just top slices
+            hits = document_sections(hits[0]["doc_id"]) or hits
     out["passages"] = [_view(h) for h in hits]
     if cat == "interpretive":
         out["passages"] = out["passages"][:3]

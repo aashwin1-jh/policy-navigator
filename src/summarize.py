@@ -8,26 +8,18 @@ Verified summaries are saved in data/summaries.json with a hash of the document 
 Pre-generate:  python -m src.summarize --all        (spends API credit; --dry-run shows the count first)
 """
 import argparse
-import hashlib
-import json
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from src import config
 from src.answer import answer
-from src.find import load_units, unit_text
+from src.find import load_units
 from src.llm import CallError, RefusalError, get_client
+from src.summary_store import as_response, get_cached, save, text_hash  # noqa: F401  (re-exported)
 from src.verify import verify
 
-SUMMARIES_PATH = config.ROOT / "data" / "summaries.json"
 WORD_BUDGET = 3000  # a longer document is summarized from its first sections and labeled partial
 MAX_STATEMENTS = 8  # the prompt asks for 3 to 6; more than this triggers one retry
-_lock = threading.Lock()
-
-
-def text_hash(uid: str) -> str:
-    return hashlib.sha1(unit_text(uid).encode()).hexdigest()[:16]
 
 
 def passages_for(uid: str) -> tuple:
@@ -41,24 +33,6 @@ def passages_for(uid: str) -> tuple:
         taken.append({**sec, "label": units[uid]["label"] if units[uid]["source_type"] == "ecfr" else sec["label"]})
         words += n
     return taken, len(taken), len(grouped[uid])
-
-
-def load_all() -> dict:
-    return json.loads(SUMMARIES_PATH.read_text()) if SUMMARIES_PATH.exists() else {}
-
-
-def get_cached(uid: str):
-    """The saved summary if it exists AND the document text is unchanged since it was written."""
-    saved = load_all().get(uid)
-    return saved if saved and saved.get("text_hash") == text_hash(uid) else None
-
-
-def save(summary: dict) -> None:
-    with _lock:  # several workers may finish at once
-        data = load_all()
-        data[summary["unit_id"]] = summary
-        SUMMARIES_PATH.parent.mkdir(parents=True, exist_ok=True)
-        SUMMARIES_PATH.write_text(json.dumps(data, indent=1, ensure_ascii=False, sort_keys=True))
 
 
 def summarize(uid: str, *, client=None, use_level2: bool = True) -> dict:
@@ -109,17 +83,6 @@ def get_or_create(uid: str, *, client=None, allow_generate: bool = False):
     summary = summarize(uid, client=client)
     save(summary)
     return summary
-
-
-def as_response(summary: dict) -> dict:
-    """A summary in the shape src.render understands, so it displays like any other answer."""
-    ok = summary["status"] == "verified"
-    note = ("" if not summary["partial"] else
-            f"Summarizes the first {summary['covered_sections']} of {summary['total_sections']} sections of this long document.")
-    return {"question": f"Summary: {summary['label']}", "category": summary["mode"], "reason": note or "Summary of the whole document",
-            "status": "answered" if ok else "withheld", "message": "" if ok else config.NOT_ADDRESSED,
-            "statements": summary["statements"], "passages": summary["passages"], "problems": summary["problems"],
-            "warnings": summary["warnings"] + ([note] if note else []), "served_by": {"summary": summary.get("served_by")}}
 
 
 def main() -> None:

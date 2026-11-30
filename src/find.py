@@ -20,6 +20,11 @@ def unit_key(sec: dict) -> str:
     return sec["id"].split("#")[0] if sec["source_type"] == "ecfr" else sec["doc_id"]
 
 
+def unit_of_section_id(section_id: str) -> str:
+    """The document id for a section id (a citation's `section_id`): chunks '...#3' map to their eCFR section."""
+    return section_id.split("#")[0] if section_id.startswith("ecfr-") else section_id.split(":")[0]
+
+
 def load_units() -> tuple:
     """({unit id: unit dict}, {unit id: [sections in reading order]}), rebuilt when the index changes."""
     key = (str(config.INDEX_PATH), config.INDEX_PATH.stat().st_mtime)

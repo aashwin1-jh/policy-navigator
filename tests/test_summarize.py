@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from src import config, find, summarize
+from src import config, find, summarize, summary_store
 from tests.conftest import SECTIONS, block, cit, fake, section
 
 PILOT = "(a) The pilot in command of an aircraft operated by an airline shall report as soon as practicable to the Director the occurrence onboard of any death or ill person among passengers or crew."
@@ -13,7 +13,7 @@ DRIFT = [block("The pilot in command must report any death onboard.", cit(0, PIL
 
 @pytest.fixture(autouse=True)
 def store(tmp_path, monkeypatch, index):
-    monkeypatch.setattr(summarize, "SUMMARIES_PATH", tmp_path / "summaries.json")
+    monkeypatch.setattr(summary_store, "SUMMARIES_PATH", tmp_path / "summaries.json")
     return tmp_path / "summaries.json"
 
 
