@@ -13,7 +13,7 @@ Figures marked **MEASURED** come from this repo's audit log or evaluation run. A
 
 ## 2. Components
 
-See the flowchart in the README. Ingestion and splitting run offline on the agency's own public documents; retrieval is BM25 (no vector database needed); one router call, one answer call with Citations, a code verifier and, only for flagged answers, one Opus call. A browse-only dashboard shows saved results; a password-gated live mode answers new questions.
+See the flowchart in the README. Ingestion and splitting run offline on the agency's own public documents; retrieval is BM25 (no vector database needed); one router call, one answer call with Citations, a code verifier and, only for flagged answers, one Opus call. A read-only MCP connector plus a topic-review skill (`skills/topic-review`) let an analyst use the same documents from Claude Code. A browse-only dashboard shows saved results; a password-gated live mode answers new questions.
 
 ## 3. Using your own documents
 

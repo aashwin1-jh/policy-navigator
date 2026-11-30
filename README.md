@@ -14,7 +14,7 @@ Public health policy lives in long, dense documents: Federal Register notices, r
 |---|---|---|
 | **Find** | Keyword search over every document (eCFR sections, Federal Register notices, funding notices). Type a topic or a section number like `70.6`; filter by collection and type; read the full text in place | No: free, works on the public app |
 | **Summarize** | A button on every document: a short cited summary of what it says (3 to 6 statements; funding notices give eligibility, award, deadline and required documents), checked by the same verifier. Saved summaries show instantly | Only to create a new one |
-| **Chat** | A conversation with follow-ups ("and what about members of the military?"), optionally limited to one document. Every answer is cited; interpretive questions are refused | Yes: key + password, 5 requests per session |
+| **Chat** | A conversation with follow-ups ("and what about members of the military?"), optionally limited to one document. Every answer is cited; interpretive questions are refused; anything outside the covered topics gets a fixed "outside what I can do" note that lists them | Yes: key + password, 5 requests per session |
 | **Examples** | Real pre-generated answers, including refusals and a not-found | No |
 
 ## The three-layer "no interpretation" design
@@ -94,7 +94,7 @@ python -m src.split                         # builds data/index/sections.jsonl
 python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
 python -m src.summarize --all --dry-run     # how many documents still need a saved summary (spends nothing)
 python -m src.summarize --all               # create them (about $0.013 each; resumable, skips fresh ones)
-pytest                                      # 105 offline tests, no API calls
+pytest                                      # 124 offline tests, no API calls
 RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
 streamlit run app.py                        # the app (browse mode)
 ```
@@ -137,6 +137,18 @@ APP_PASSWORD = "pick-a-long-random-phrase"
 Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file covers all 130 documents: **124 verified summaries and 6 withheld** (the verifier rejected them twice because the summary changed a modal word, e.g. `may` or `shall`, so they show the source text only). Of the verified ones, 13 ran longer than the 3 to 6 statement target and carry a warning, and 3 cover only the first sections of a very long document. A re-run (`python -m src.summarize --all`) skips anything saved and current, withheld ones included; retry those with `--force --only <id>`.
 
 Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app has no live features.
+
+## Connector (MCP) and topic-review skill
+
+`src/mcp_server.py` is a **read-only** connector over the same saved index: `list_topics`, `search_documents`, `get_document` and `get_saved_summary`. It makes no model call, needs no API key, writes nothing and adds the disclaimer to every answer. `skills/topic-review/SKILL.md` is a Claude skill that uses it to write a short, cited review of what the documents say about a topic, under the same rules as the app: quote exactly, keep modal words, drop what cannot be checked, refuse interpretation, and reply "outside what I can do" (with the topic list) to anything else.
+
+```bash
+pip install -r requirements.txt
+claude mcp add public-health-navigator -- "$(pwd)/.venv/bin/python" "$(pwd)/src/mcp_server.py"
+cp -r skills/topic-review ~/.claude/skills/        # then ask: "Use topic-review: what do these documents say about quarantine?"
+```
+
+The connector is unit-tested and starts correctly over stdio (initialize and tool listing checked); I have **not yet run the skill end to end** in Claude Code, so the two commands above are untested. **Claude Science** supports custom skills and connectors, but its docs do not confirm that it can load an MCP server, so I have not claimed it works there and have not tried it. The skill is a prompt, not code: its checks are only as reliable as the model following them, so unlike the app it has no code verifier and has not been evaluated.
 
 ## Limitations
 
