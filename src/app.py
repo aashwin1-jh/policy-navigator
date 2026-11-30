@@ -19,9 +19,9 @@ REFUSAL = ("I can show you what these documents say, but I can't tell you whethe
            "That question needs a qualified person (for example agency counsel, a compliance officer, or the "
            "program officer named in the notice).\n\n"
            "Here are the passages most relevant to your question:")
-OUT_OF_SCOPE = ("This tool restates what U.S. public health documents say: indexed Federal Register notices, "
-                "eCFR Title 42 regulations and HHS funding notices. This question falls outside that scope, so "
-                "I have not tried to answer it.")
+OUT_OF_SCOPE = ("That is outside what I can do. I only restate what the indexed public documents say, so I can't answer "
+                "general questions, give opinions or predictions, or use anything beyond those documents. "
+                "I can help with these topics:\n\n" + "\n".join(f"- {label}" for label, _ in config.SCOPE_TOPICS))
 
 
 def _view(sec: dict) -> dict:

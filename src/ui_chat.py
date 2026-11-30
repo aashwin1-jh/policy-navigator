@@ -2,7 +2,7 @@
 Live only (needs an API key and the password), 5 model requests per session."""
 import streamlit as st
 
-from src import find
+from src import config, find
 from src.live_gate import MAX_LIVE_QUESTIONS, live_available
 from src.render import md
 from src.ui import live_left, prepare_live, show_response, spend_one, summary_button
@@ -43,6 +43,7 @@ def chat_page() -> None:
             if resp["status"] == "answered" and resp["statements"][0]["citations"]:
                 summary_button(find.unit_of_section_id(resp["statements"][0]["citations"][0]["section_id"]), f"chat{i}")
     left = live_left()
+    st.caption("Topics I can help with: " + "; ".join(label for label, _ in config.SCOPE_TOPICS) + ". Anything else is outside what I can do.")
     st.caption(f"{left} of {MAX_LIVE_QUESTIONS} model requests left this session.")
     question = st.chat_input("Ask a question about these documents", disabled=left == 0)
     if left == 0:

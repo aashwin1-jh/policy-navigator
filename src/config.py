@@ -37,3 +37,13 @@ DISCLAIMER = ("Unofficial demo using public documents. Not legal advice. "
 STATIC_DISCLAIMER = ("Demo with pre-generated answers from public documents. Unofficial. "
                      "Not legal advice. A qualified person must interpret these documents.")
 NOT_ADDRESSED = "These sources do not address this."
+
+# The topics the indexed documents cover. The out-of-scope reply lists these, and a test checks each one has
+# documents in the index, so the message cannot drift from the collection. (label, source id prefix or type)
+SCOPE_TOPICS = [
+    ("Interstate quarantine, isolation and detention: 42 CFR Part 70", "ecfr-42-70"),
+    ("Foreign quarantine, arriving travelers and imports: 42 CFR Part 71", "ecfr-42-71"),
+    ("Confidentiality of substance use disorder patient records: 42 CFR Part 2", "ecfr-42-2"),
+    ("HHS funding opportunities posted on Grants.gov", "funding_notice"),
+    ("Federal Register notices from the CDC and HRSA", "federal_register"),
+]

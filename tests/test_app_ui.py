@@ -130,6 +130,13 @@ def test_with_key_and_password_chat_is_locked_until_the_right_password(monkeypat
     assert at.chat_input and any("5 of 5 model requests left" in c.value for c in at.sidebar.caption)
 
 
+def test_the_chat_page_lists_the_topics_it_can_help_with(monkeypatch, tmp_path):
+    at = go(fresh(monkeypatch, tmp_path, secrets=True).run(), "Chat")
+    at.sidebar.text_input[0].set_value("correct horse battery").run()
+    note = next(c.value for c in at.caption if c.value.startswith("Topics I can help with"))
+    assert all(label in note for label, _ in config.SCOPE_TOPICS) and "Anything else is outside what I can do" in note
+
+
 def test_the_sixth_request_is_blocked(monkeypatch, tmp_path):
     at = go(fresh(monkeypatch, tmp_path, secrets=True).run(), "Chat")
     at.sidebar.text_input[0].set_value("correct horse battery").run()
