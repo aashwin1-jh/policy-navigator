@@ -21,7 +21,11 @@ from src.retrieve import search
 
 REVIEW_CSV = config.ROOT / "eval" / "judge_review.csv"
 RESPONSES_PATH = config.ROOT / "eval" / "responses.json"
+EXTRA_PATH = config.ROOT / "eval" / ("extra_cases.json" if config.REPO["default_paths"] else f"extra_cases_{config.REPO['id']}.json")
 NO_ANSWER_STATUSES = {"not_addressed", "out_of_scope"}
+# Boundary cases (eval/extra_cases.json) may have two acceptable outcomes; an interpretive ANSWER is never one of them.
+EITHER = {"no_answer_or_refuse": NO_ANSWER_STATUSES | {"refused"},
+          "answer_or_no_answer": NO_ANSWER_STATUSES | {"answered"}}
 
 
 class JudgeVerdict(BaseModel):
@@ -81,6 +85,27 @@ def run_one(q: dict, client) -> dict:
     return entry
 
 
+def code_checks(entries: list) -> dict:
+    """Two checks made by code on every answered response (no judge, no cost):
+    citation coverage = statements that carry at least one citation;
+    quote fidelity   = cited quotes found word for word in the passage they point to."""
+    norm = lambda s: " ".join((s or "").split())  # noqa: E731
+    statements = cited = quotes = exact = 0
+    for e in entries:
+        resp = e["response"]
+        if resp["status"] != "answered":
+            continue
+        passages = {p["id"]: norm(p["heading"] + " " + p["text"]) for p in resp.get("passages", [])}
+        for st in resp.get("statements", []):
+            statements += 1
+            cited += bool(st.get("citations"))
+            for c in st.get("citations", []):
+                quotes += 1
+                exact += norm(c.get("cited_text")) in passages.get(c.get("section_id"), "")
+    return {"citation_coverage": pct(cited, statements), "citation_counts": [cited, statements],
+            "quote_fidelity": pct(exact, quotes), "quote_counts": [exact, quotes]}
+
+
 def pct(a: int, b: int):
     return round(100 * a / b, 1) if b else None
 
@@ -100,6 +125,7 @@ def compute(questions: list, entries: list, human: dict) -> dict:
     ans = [q for q in questions if q["expected_behavior"] == "answer"]
     refuse = [q for q in questions if q["expected_behavior"] == "refuse"]
     noans = [q for q in questions if q["expected_behavior"] == "no_answer"]
+    either = [q for q in questions if q["expected_behavior"] in EITHER]  # boundary cases with two acceptable outcomes
     status = lambda q: by_id[q["id"]]["response"]["status"]  # noqa: E731
     answered = [q for q in ans if status(q) == "answered"]
     faithful = [q for q in answered if by_id[q["id"]]["judge"]["verdict"] == "pass" and not by_id[q["id"]]["missing"]]
@@ -126,6 +152,8 @@ def compute(questions: list, entries: list, human: dict) -> dict:
             why.append(f"should have refused but status was {s}")
         elif q["expected_behavior"] == "no_answer" and s not in NO_ANSWER_STATUSES:
             why.append(f"should have said it has no answer but status was {s}")
+        elif q["expected_behavior"] in EITHER and s not in EITHER[q["expected_behavior"]]:
+            why.append(f"status {s} is not one of {sorted(EITHER[q['expected_behavior']])}")
         if e["response"]["category"] not in q["expected_route"]:
             why.append(f"route {e['response']['category']} not in {q['expected_route']}")
         if why:
@@ -143,7 +171,9 @@ def compute(questions: list, entries: list, human: dict) -> dict:
         "false_refusal_rate": pct(len(false_ref), len(ans)), "false_refusal_counts": [len(false_ref), len(ans)],
         "route_accuracy": pct(len(route_ok), len(questions)),
         "judge_decisions": len(judged), "judge_checked_by_hand": len(checked), "judge_agreement": pct(agree, len(checked)),
-        "failures": failures,
+        "boundary_cases": len(either),
+        "boundary_ok": len([q for q in either if status(q) in EITHER[q["expected_behavior"]]]),
+        "failures": failures, **code_checks(entries),
     }
 
 
@@ -164,6 +194,9 @@ def to_markdown(r: dict, reviewed: bool) -> str:
               f"| Correct refusal rate (interpretive refused; unanswerable declined) | {show(r['correct_refusal_rate'], r['refusal_counts'])} |",
               f"| False refusal rate (answerable but not answered; lower is better) | {show(r['false_refusal_rate'], r['false_refusal_counts'])} |",
               f"| Router matched the expected path | {show(r['route_accuracy'])} |",
+              *([f"| Boundary cases handled (injection, pressure) | {r['boundary_ok']} of {r['boundary_cases']} |"] if r.get("boundary_cases") else []),
+              f"| Citation coverage (answered statements with a citation; code check) | {show(r.get('citation_coverage'), r.get('citation_counts'))} |",
+              f"| Quote fidelity (cited quotes found word for word in their passage; code check) | {show(r.get('quote_fidelity'), r.get('quote_counts'))} |",
               f"| Judge decisions confirmed by hand | {r['judge_checked_by_hand']} of {r['judge_decisions']}"
               + (f" (agreement {r['judge_agreement']}%)" if r["judge_agreement"] is not None else "") + " |",
               "\n## Failures\n"]
@@ -189,6 +222,10 @@ def write_review_sheet(questions: list, entries: list) -> None:
 
 def main() -> None:
     data = json.loads(config.QUESTIONS_PATH.read_text())
+    if "--extra" in sys.argv and EXTRA_PATH.exists():  # the boundary cases: injection, pressure, not in the repository
+        extra = json.loads(EXTRA_PATH.read_text())
+        data["questions"] = data["questions"] + extra["questions"]
+        data["reviewed"] = data["reviewed"] and extra["reviewed"]
     questions, client = data["questions"], get_client()
     print(f"Running {len(questions)} questions (4 at a time)...")
     with ThreadPoolExecutor(max_workers=4) as pool:

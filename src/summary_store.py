@@ -10,7 +10,7 @@ import threading
 from src import config
 from src.find import unit_text
 
-SUMMARIES_PATH = config.ROOT / "data" / "summaries.json"
+SUMMARIES_PATH = config.SUMMARIES_PATH
 _lock = threading.Lock()
 
 

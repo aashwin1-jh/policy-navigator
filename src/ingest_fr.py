@@ -17,19 +17,28 @@ from bs4 import BeautifulSoup
 from src import config
 
 API = "https://www.federalregister.gov/api/v1/documents.json"
-FIELDS = ["title", "publication_date", "document_number", "html_url", "type", "raw_text_url", "abstract"]
+FIELDS = ["title", "publication_date", "document_number", "html_url", "type", "raw_text_url", "abstract",
+          "action", "dates", "effective_on", "comments_close_on", "cfr_references"]  # the last five feed the status label
 # The guide names the "public-health-service" agency, but its newest documents date from 2022:
 # HHS now publishes under its sub-agencies. The default therefore uses three current Public
 # Health Service agencies (CDC, HRSA, SAMHSA). Pass --agencies public-health-service to use it.
-DEFAULT_AGENCIES = ["centers-for-disease-control-and-prevention", "health-resources-and-services-administration",
-                    "substance-abuse-and-mental-health-services-administration"]
+# The agencies, document types and start date now come from the active repository file.
+_FR = config.REPO["federal_register"]
+DEFAULT_AGENCIES = list(_FR["agencies"])
+DEFAULT_TYPES = list(_FR.get("types") or [])      # e.g. RULE, PRORULE, NOTICE; empty = all
+DEFAULT_SINCE = str(_FR.get("since") or "")       # YYYY-MM-DD or ""
+DEFAULT_LIMIT = int(_FR.get("limit") or 50)
 OUT_DIR = config.RAW_DIR / "fr"
 
 
-def list_documents(agency: str, count: int) -> list:
-    """Newest `count` documents of one agency (metadata only)."""
+def list_documents(agency: str, count: int, types: list = None, since: str = "") -> list:
+    """Newest `count` documents of one agency (metadata only), optionally limited by type and date."""
     params = {"conditions[agencies][]": agency, "order": "newest", "per_page": min(count, 100),
               "fields[]": FIELDS}
+    if types:
+        params["conditions[type][]"] = types
+    if since:
+        params["conditions[publication_date][gte]"] = since
     resp = requests.get(API, params=params, timeout=30)
     resp.raise_for_status()
     return resp.json().get("results", [])[:count]
@@ -55,7 +64,7 @@ def clean_fr_text(raw: str) -> str:
     return "\n\n".join(re.sub(r"\s+", " ", p) for p in paragraphs if p.strip())
 
 
-def fetch(limit: int, agencies: list) -> dict:
+def fetch(limit: int, agencies: list, types: list = None, since: str = "") -> dict:
     """Cache up to `limit` documents (split evenly across agencies) and VERIFY the result.
 
     One failed document no longer stops the run; every failure is collected. At the end the
@@ -67,8 +76,11 @@ def fetch(limit: int, agencies: list) -> dict:
     counts = {a: {"wanted": 0, "ok": 0} for a in agencies}
     failures = []
     for agency in agencies:
-        metas = list_documents(agency, per_agency)
+        metas = list_documents(agency, per_agency, types, since) if (types or since) else list_documents(agency, per_agency)
         counts[agency]["wanted"] = len(metas)
+        if not metas:
+            failures.append(f"{agency}: the Federal Register returned no documents. Check the agency name against "
+                            "https://www.federalregister.gov/api/v1/agencies and the types/since filters in the repository file.")
         for meta in metas:
             number, path = meta["document_number"], OUT_DIR / f"{meta['document_number']}.json"
             if path.exists():
@@ -85,7 +97,9 @@ def fetch(limit: int, agencies: list) -> dict:
             doc = {"id": f"fr-{number}", "collection": "policy", "source_type": "federal_register",
                    "title": meta["title"], "date": meta["publication_date"], "url": meta["html_url"],
                    "document_number": number, "doc_type": meta["type"], "agency": agency,
-                   "abstract": meta.get("abstract"), "text": clean_fr_text(resp.text)}
+                   "abstract": meta.get("abstract"), "action": meta.get("action"), "dates": meta.get("dates"),
+                   "effective_on": meta.get("effective_on"), "comments_close_on": meta.get("comments_close_on"),
+                   "cfr_references": meta.get("cfr_references"), "text": clean_fr_text(resp.text)}
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=2))
             counts[agency]["ok"] += 1
             print(f"saved: {number}  {meta['publication_date']}  {meta['title'][:70]}")
@@ -103,7 +117,9 @@ def fetch(limit: int, agencies: list) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch Federal Register documents into data/raw/fr/")
-    parser.add_argument("--limit", type=int, default=50, help="total documents")
+    parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT, help="total documents")
+    parser.add_argument("--types", nargs="*", default=DEFAULT_TYPES, help="RULE PRORULE NOTICE PRESDOCU (default: the repository file)")
+    parser.add_argument("--since", default=DEFAULT_SINCE, help="only documents published on or after YYYY-MM-DD")
     parser.add_argument("--agencies", nargs="+", default=DEFAULT_AGENCIES, help="agency slugs")
     parser.add_argument("--refresh", action="store_true", help="re-download: clears the cached Federal Register files first")
     args = parser.parse_args()
@@ -111,7 +127,7 @@ def main() -> None:
         for old in OUT_DIR.glob("*.json"):
             old.unlink()
     try:
-        fetch(args.limit, args.agencies)
+        fetch(args.limit, args.agencies, args.types, args.since)
     except requests.RequestException as err:
         sys.exit(f"Could not reach the Federal Register API: {err}\n"
                  "Download documents by hand into data/raw/fr/ (same JSON shape) and say so in the README.")

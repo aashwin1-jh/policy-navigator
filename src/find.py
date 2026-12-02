@@ -54,6 +54,12 @@ def unit_text(uid: str) -> str:
     return "\n\n".join(f"{s['heading']}\n{s['text']}" for s in grouped[uid])
 
 
+def unit_body(uid: str) -> str:
+    """The document's text without the heading lines (what paragraph-level citations are located in)."""
+    _, grouped = load_units()
+    return "\n\n".join(s["text"] for s in grouped.get(uid, []))
+
+
 def jump_to_section(query: str) -> list:
     """Documents whose eCFR section number appears in the query ('70.6', '§ 70.6', '42 CFR 70.6')."""
     m = SECTION_NUMBER.search(query)

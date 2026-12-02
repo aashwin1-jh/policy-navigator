@@ -94,10 +94,37 @@ python -m src.split                         # builds data/index/sections.jsonl
 python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
 python -m src.summarize --all --dry-run     # how many documents still need a saved summary (spends nothing)
 python -m src.summarize --all               # create them (about $0.013 each; resumable, skips fresh ones)
-pytest                                      # 124 offline tests, no API calls
+pytest                                      # 146 offline tests, no API calls
 RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
 streamlit run app.py                        # the app (browse mode)
 ```
+
+## Switch the repository (another agency, same code)
+
+The documents the tool covers are defined by one YAML file in `repositories/`. No code names an agency, a CFR title or a topic: ingest, the out-of-scope note and the router's topic list all read the active file.
+
+| Repository | Covers | State |
+|---|---|---|
+| `hhs_public_health` (default) | 42 CFR Parts 2, 70, 71; CDC and HRSA notices; 20 HHS funding notices | Ingested; the evaluation ran on it |
+| `hhs_medicaid` | 42 CFR Parts 430, 431, 435, 438, 440, 457; CMS rules and notices; 10 HHS funding notices | **Not ingested yet** |
+| `usda_nutrition` | 7 CFR Parts 271 to 273 (SNAP); Food and Nutrition Service documents; 10 USDA funding notices | **Not ingested yet** |
+
+```bash
+python -m src.ingest --repo hhs_medicaid          # downloads and indexes it (public APIs, no key, no API credit)
+NAV_REPO=hhs_medicaid streamlit run app.py        # the same app on that repository
+NAV_REPO=hhs_medicaid python -m src.summarize --all --dry-run   # summaries are per repository; this only counts them
+```
+
+A new repository keeps its files under `data/repos/<id>/`. To add one, copy a YAML file and edit it. The agency names in the two new files have **not been checked against the live Federal Register API** (the build machine had no access to it); the ingest stops with an error naming the agency if one returns nothing. The evaluation questions are specific to the default repository, so a new repository has no measured results until questions are written for it (`eval/questions_<id>.json`).
+
+## Status labels, paragraph citations, what changed, digest
+
+- **Status on every citation.** Each source line carries a label made by code from the publisher's metadata: *In force (eCFR, up to date as of ...)*, *Final rule*, *Interim final rule*, *PROPOSED rule: not in force*, *Notice*, or for funding notices whether the listed due date has passed. When a snapshot lacks the metadata the label says so. Build the metadata with `python -m src.split --meta-only` (it does not touch `sections.jsonl`).
+- **Paragraph-level citations.** eCFR citations read `42 CFR 70.6(a)(1)`, located by code (`src/pinpoint.py`). On the saved evaluation answers 78 of 86 eCFR citations resolve to a paragraph; the rest stay at section level because the quoted words span paragraphs or the section has no designators. It never guesses.
+- **What changed** (`src/compare.py`, the Compare page, or a chat question such as "What changed in 42 CFR 70.6 since 2024-01-01?"). Two dated eCFR versions of a section are diffed paragraph by paragraph **by code, with no model call**, and both texts are shown with dates and links. It needs internet the first time; fetched versions are saved. **Not yet run against the live eCFR**: the tests use a stand-in for the API.
+- **Digest** (`python -m src.digest` or the Digest page): a PowerPoint deck and a PDF built from saved files only (no model call). Newest Federal Register documents with their saved, verified summaries and source text; charts of award ceilings and due dates; saved what-changed comparisons. Every slide and page carries the as-of date and the disclaimer. Previews: `docs/digest_preview_deck.png`, `docs/digest_preview_pdf.png`.
+- **Retrieval floor** (`retrieval.min_coverage` in the repository file, off by default): when the best passage contains less than that share of the question's words, the tool answers "These sources do not address this" without calling the answer model. It is off because it has not been tuned against the evaluation set.
+- **Evaluation additions.** Two code-checked metrics are now reported: citation coverage and quote fidelity. Recomputed offline from the saved run (`eval/responses.json`): 121 of 126 answered statements carry a citation (the other 5 are "not stated in these sources" lines in funding summaries) and 134 of 134 cited quotes appear word for word in their passage. `eval/extra_cases.json` holds 9 **unreviewed draft** boundary cases (injection, pressure, not in the repository, eligibility bait); run them with `python -m eval.run_eval --extra` after reviewing them. They have not been run.
 
 ## Evaluation
 
@@ -127,7 +154,7 @@ python -m src.build_site          # rebuilds site/examples.json and docs/index.h
 ## Demo
 
 - **Static page:** `docs/index.html` (one file, no external libraries, readable on mobile) with 10 pre-generated examples. Enable GitHub Pages from the `/docs` folder.
-- **Streamlit app (`app.py`):** pages **Find**, **Chat**, **Examples**, **Evaluation** and **About**. The *public* parts (Find, saved summaries, Examples) read saved files only: no API key, no cost, and they import no API library (a test checks that in a fresh process). The *live* parts (Chat, and summaries for documents without a saved one) are off unless an API key **and** `APP_PASSWORD` are configured; they then need the password, allow 5 model requests per session (a chat question or a new summary each counts as one), and audit-log every request. For local live features, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
+- **Streamlit app (`app.py`):** pages **Find**, **Chat**, **Compare**, **Digest**, **Examples**, **Evaluation** and **About**. The *public* parts (Find, saved summaries, Examples) read saved files only: no API key, no cost, and they import no API library (a test checks that in a fresh process). The *live* parts (Chat, and summaries for documents without a saved one) are off unless an API key **and** `APP_PASSWORD` are configured; they then need the password, allow 5 model requests per session (a chat question or a new summary each counts as one), and audit-log every request. For local live features, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
 
 ```toml
 ANTHROPIC_API_KEY = "your-key-here"

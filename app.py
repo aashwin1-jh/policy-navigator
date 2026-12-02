@@ -18,7 +18,7 @@ from src.ui_chat import chat_page
 from src.ui_find import find_page
 
 st.set_page_config(page_title="Policy & Funding Navigator", page_icon="📜", layout="wide")
-PAGES = ["Find", "Chat", "Examples", "Evaluation", "About"]
+PAGES = ["Find", "Chat", "Compare", "Digest", "Examples", "Evaluation", "About"]
 GROUPS = ["Policy", "Funding", "Refusals", "Not found"]
 
 
@@ -72,6 +72,59 @@ def evaluation_page() -> None:
                      hide_index=True, use_container_width=True)
 
 
+# ---- compare (what changed): code only, no model -----------------------------------------------------
+def compare_page() -> None:
+    from datetime import date, timedelta
+
+    from src import compare  # plain code: fetches two dated eCFR versions, no API key
+    from src.render import md
+    title = config.REPO["ecfr"]["title"]
+    st.caption(f"Compares two dated versions of one section of {title} CFR, paragraph by paragraph. Made by code from the eCFR's own "
+               "version history: free, no AI, and it reports differences in the text without saying what they mean.")
+    c1, c2, c3 = st.columns([1.2, 1, 1])
+    section = c1.text_input("Section number", placeholder="e.g. 435.916 or 70.6", key="cmp_section").strip().lstrip("§ ").strip()
+    start = c2.date_input("From", value=date.today() - timedelta(days=365), key="cmp_from")
+    current = c3.checkbox("Compare with the current text", value=True, key="cmp_current")
+    end = None if current else c3.date_input("To", value=date.today(), key="cmp_to")
+    if st.button("Compare", disabled=not section):
+        try:
+            with st.spinner("Fetching both versions from the eCFR..."):
+                st.session_state["cmp_result"] = compare.to_markdown(
+                    compare.compare(section, start.isoformat(), end.isoformat() if end else "current"))
+        except compare.CompareError as err:
+            st.session_state["cmp_result"] = str(err)
+    if st.session_state.get("cmp_result"):
+        st.markdown(md(st.session_state["cmp_result"]))
+    saved = compare.saved()
+    if saved:
+        st.caption("Saved versions (work offline): " + "; ".join(f"{t} CFR {s} ({', '.join(d)})" for t, s, d in saved))
+
+
+# ---- digest: PowerPoint and PDF from saved files only ------------------------------------------------
+def digest_page() -> None:
+    from src import digest  # no model, no API library
+    st.caption("A PowerPoint deck and a PDF of what this repository holds: newest Federal Register documents with their saved, "
+               "verified summaries and source text, funding notice award ceilings and due dates, and any saved what-changed "
+               "comparisons. Built from saved files only: free, no AI call. Every slide and page carries the as-of date and the disclaimer.")
+    if st.button("Build the digest"):
+        with st.spinner("Building..."):
+            data = digest.collect()
+            st.session_state["digest_files"] = (digest.to_pptx(data), digest.to_pdf(data), data)
+    files = st.session_state.get("digest_files")
+    if files:
+        pptx, pdf, data = files
+        st.write(f"{data['documents']} documents · {len(data['federal_register'])} newest notices · "
+                 f"{len(data['funding'])} funding notices · {len(data['changes'])} comparisons")
+        c1, c2 = st.columns(2)
+        c1.download_button("Download PowerPoint (.pptx)", pptx, file_name=f"{config.REPO['id']}_digest.pptx",
+                           mime="application/vnd.openxmlformats-officedocument.presentationml.presentation", use_container_width=True)
+        c2.download_button("Download PDF", pdf, file_name=f"{config.REPO['id']}_digest.pdf", mime="application/pdf", use_container_width=True)
+        st.image(digest.chart_types(data), width=560)
+        for png in (digest.chart_ceilings(data), digest.chart_deadlines(data)):
+            if png:
+                st.image(png, width=760)
+
+
 # ---- about -----------------------------------------------------------------------------------------
 def about_page() -> None:
     st.markdown("""**It restates what public health documents say. It never interprets.** Questions like "Does this apply to my
@@ -106,5 +159,6 @@ mermaid.initialize({{startOnLoad: true}});</script>""", height=760, scrolling=Tr
 st.title("Policy & Funding Navigator")
 page = st.sidebar.radio("Page", PAGES, key="page")
 st.warning(config.DISCLAIMER)
-_ = {"Find": find_page, "Chat": chat_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
+st.sidebar.caption(f"Repository: **{config.REPO['name']}** (`{config.REPO['id']}`). Switch with `NAV_REPO=<id>`.")
+_ = {"Find": find_page, "Chat": chat_page, "Compare": compare_page, "Digest": digest_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
 live_sidebar()  # drawn AFTER the page so its request counter is never a click behind
