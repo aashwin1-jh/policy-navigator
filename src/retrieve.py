@@ -77,6 +77,12 @@ def search(query: str, collection: str = None, k: int = config.TOP_K) -> list:
     return [{**secs[i], "score": round(float(scores[i]), 3)} for i in ranked if scores[i] > 0]
 
 
+def coverage(query: str, sec: dict) -> float:
+    """Share of the question's distinct search words that this section contains (0.0 to 1.0)."""
+    wanted = set(tokenize(query))
+    return len(wanted & set(_index_text(sec))) / len(wanted) if wanted else 0.0
+
+
 def document_sections(doc_id: str, limit: int = 8) -> list:
     """The first sections of one document in reading order (a notice's overview, eligibility,
     award and dates), so a summary can see the whole notice, not just the best-matching slices."""

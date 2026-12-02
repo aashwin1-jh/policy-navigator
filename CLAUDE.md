@@ -26,3 +26,12 @@ Policy & Funding Navigator: finds and restates what public health documents SAY.
 - Ask: python -m src.app "your question"
 - Evaluate: python -m eval.run_eval
 - Dashboard: streamlit run app.py
+- Another repository: python -m src.ingest --repo <id>, then NAV_REPO=<id> for any command (files in repositories/)
+- Status metadata only: python -m src.split --meta-only
+- What changed: python -m src.compare <section> <from YYYY-MM-DD> [to]
+- Digest: python -m src.digest
+
+## Repositories
+- The active repository is repositories/<NAV_REPO>.yaml (default hhs_public_health). Never hard-code an agency, CFR title or topic in src/.
+- data/index/sections.jsonl of the default repository is the frozen evaluation snapshot: do not rebuild it casually.
+- Compare, status, pinpoint and digest are code only: they must never import the API library or call a model.

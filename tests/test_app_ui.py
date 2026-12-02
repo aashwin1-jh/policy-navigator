@@ -40,9 +40,9 @@ def saved_summary(uid=SECTION, text_hash=None, status="verified"):
 
 
 # ---- the public app -----------------------------------------------------------------------------
-def test_the_app_opens_on_find_with_five_pages_and_the_banner(monkeypatch, tmp_path):
+def test_the_app_opens_on_find_with_all_pages_and_the_banner(monkeypatch, tmp_path):
     at = fresh(monkeypatch, tmp_path).run()
-    assert not at.exception and list(at.sidebar.radio(key="page").options) == ["Find", "Chat", "Examples", "Evaluation", "About"]
+    assert not at.exception and list(at.sidebar.radio(key="page").options) == ["Find", "Chat", "Compare", "Digest", "Examples", "Evaluation", "About"]
     assert at.sidebar.radio(key="page").value == "Find" and any(config.DISCLAIMER in w.value for w in at.warning)
     assert any("Live features" in c.value and "off here" in c.value for c in at.sidebar.caption)      # no key/password: off
     assert at.text_input(key="find_q").value == "" and any("Search is free and uses no AI" in c.value for c in at.caption)

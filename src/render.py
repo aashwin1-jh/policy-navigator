@@ -10,7 +10,8 @@ STATUS = {"answered": ("Answered, with citations", "ok"),
           "refused": ("Declined to interpret: shows the passages instead", "warn"),
           "not_addressed": ("These sources do not address this", "warn"),
           "withheld": ("Answer withheld by the verifier", "warn"),
-          "out_of_scope": ("Outside the tool's scope", "warn")}
+          "out_of_scope": ("Outside the tool's scope", "warn"),
+          "compared": ("Compared by code: two dated versions of the regulation", "ok")}
 
 
 def status_label(resp: dict) -> str:
@@ -40,6 +41,35 @@ def _citations(st: dict, limit: int = 2) -> list:
     return out[:limit]
 
 
+def citation_note(c: dict, resp: dict) -> str:
+    """What follows 'Source: <title>': the paragraph-level CFR citation (when it can be located) and the
+    document's status label. Computed here, in code, so saved answers and summaries get it too."""
+    from src import find, pinpoint, status  # no model, no API library
+    sid = c.get("section_id") or ""
+    bits = []
+    if sid.startswith("ecfr-"):
+        uid = find.unit_of_section_id(sid)
+        try:
+            body = find.unit_body(uid)
+        except Exception:      # no index available (e.g. a saved example viewed elsewhere)
+            body = ""
+        if not body:
+            body = next((p["text"] for p in resp.get("passages", []) if p["id"] == sid), "")
+        cfr = pinpoint.cfr_citation(sid, body, c.get("cited_text", ""))
+        if cfr:
+            bits.append(cfr)
+    if sid:
+        bits.append("Status: " + status.status_of(sid)["label"])
+    return " · ".join(bits)
+
+
+def as_of_line() -> str:
+    """'Regulation text as of <date>' for the active repository ('' when unknown)."""
+    from src import status
+    d = status.snapshot_date()
+    return f"Regulation text is the eCFR as of {d}. Federal Register and funding notices are as published on the dates shown." if d else ""
+
+
 def md(text: str) -> str:
     """Escape '$' so Streamlit does not read '$5,000,000 ... $50,000' as a LaTeX formula."""
     return (text or "").replace("$", "\\$")
@@ -51,7 +81,8 @@ def answer_markdown(resp: dict) -> str:
         return md(resp["message"])
     parts = []
     for i, st in enumerate(resp["statements"], 1):
-        quoted = "\n".join(f"> {c['cited_text'].strip()}\n>\n> *Source: {c['document_title']}*" for c in _citations(st))
+        quoted = "\n".join(f"> {c['cited_text'].strip()}\n>\n> *Source: {c['document_title']}*"
+                           + (f"\n>\n> {note}" if (note := citation_note(c, resp)) else "") for c in _citations(st))
         parts.append(md(f"**{i}.** {st['text']}\n\n{quoted}" if quoted else f"**{i}.** {st['text']}"))
     return "\n\n".join(parts)
 
@@ -67,7 +98,8 @@ def response_html(resp: dict) -> str:
             f'<p class="route">Router: {esc(resp["category"])}. {esc(resp["reason"])}</p>']
     if resp["status"] == "answered":
         for i, st in enumerate(resp["statements"], 1):
-            cites = "".join(f'<blockquote>{esc(c["cited_text"].strip())}<cite>Source: {esc(c["document_title"])}</cite></blockquote>'
+            cites = "".join(f'<blockquote>{esc(c["cited_text"].strip())}<cite>Source: {esc(c["document_title"])}</cite>'
+                            + (f'<cite>{esc(note)}</cite>' if (note := citation_note(c, resp)) else "") + '</blockquote>'
                             for c in _citations(st))
             left.append(f'<div class="stmt"><p><b>{i}.</b> {esc(st["text"])}</p>{cites}</div>')
     else:

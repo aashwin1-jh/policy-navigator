@@ -10,16 +10,22 @@ import streamlit as st
 
 from src import config
 from src.live_gate import MAX_LIVE_QUESTIONS, live_available, lookup, password_ok, remaining
-from src.render import answer_markdown, md, shown_passages, status_label
+from src.render import answer_markdown, as_of_line, md, shown_passages, status_label
+from src.status import status_of
 
 
 def show_response(resp: dict) -> None:
     """The answer with its citations beside the original source passages."""
     st.caption(f"Router: **{resp['category']}**. {md(resp['reason'])}")
     st.subheader(status_label(resp))
+    if resp["status"] == "compared":  # a code-made comparison: full width, nothing else to show beside it
+        st.markdown(md(resp["message"]))
+        return
     left, right = st.columns(2)
     with left:
         st.markdown(answer_markdown(resp))
+        if resp["status"] == "answered" and as_of_line():
+            st.caption(as_of_line())
         if resp["status"] == "refused":
             st.caption("The tool shows the passages and declines to interpret.")
         for note in resp.get("warnings", []):
@@ -32,6 +38,7 @@ def show_response(resp: dict) -> None:
         for p in passages:
             with st.expander(p["label"], expanded=len(passages) == 1):
                 st.markdown(f"[Open the source]({p['url']})")
+                st.caption("Status: " + md(status_of(p["id"])["label"]))
                 st.text(f"{p['heading']}\n{p['text']}")
         if not passages:
             st.write("No passage found.")

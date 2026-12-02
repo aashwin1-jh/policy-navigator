@@ -114,8 +114,51 @@ def build_index() -> list:
     return sections
 
 
+MONTH_DATE = re.compile(r"Application due date:\s*([A-Z][a-z]+ \d{1,2}, \d{4})")
+
+
+def doc_meta_record(doc: dict) -> dict:
+    """What the status label needs about one raw document (type, dates). Kept beside the index, not in it,
+    so adding it never changes the frozen sections file."""
+    rec = {"source_type": doc["source_type"], "date": doc.get("date", "")}
+    if doc["source_type"] == "ecfr":
+        rec["as_of"] = doc.get("as_of") or doc.get("date", "")
+    elif doc["source_type"] == "federal_register":
+        for key in ("doc_type", "action", "effective_on", "comments_close_on", "agency"):
+            rec[key] = doc.get(key) or ""
+    else:
+        due = doc.get("due_date") or ""
+        if not due:  # older snapshots: read it from the notice's own "Key dates" text
+            for s in doc.get("sections", []):
+                m = MONTH_DATE.search(s.get("text", ""))
+                if m:
+                    from datetime import datetime
+                    due = datetime.strptime(m.group(1), "%B %d, %Y").date().isoformat()
+                    break
+        rec.update(due_date=due, opp_status=doc.get("opp_status") or "", agency=doc.get("agency") or "")
+    return rec
+
+
+def build_meta() -> dict:
+    """Write doc_meta.json next to the index: {document id: type and dates}."""
+    meta = {}
+    for path in sorted(config.RAW_DIR.rglob("*.json")):
+        doc = json.loads(path.read_text())
+        if isinstance(doc, dict) and "source_type" in doc:
+            meta[doc["id"]] = doc_meta_record(doc)
+    out = config.INDEX_PATH.parent / "doc_meta.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(meta, indent=1, ensure_ascii=False, sort_keys=True))
+    return meta
+
+
 def main() -> None:
+    import sys
+    if "--meta-only" in sys.argv:  # status metadata only: leaves sections.jsonl untouched
+        print(f"wrote status metadata for {len(build_meta())} documents (index not rebuilt)")
+        return
     sections = build_index()
+    build_meta()
     docs = {(s["source_type"], s["doc_id"]) for s in sections}
     print("documents per source:", dict(Counter(t for t, _ in docs)),
           "(eCFR counts parts as documents; compare with what you meant to ingest)")

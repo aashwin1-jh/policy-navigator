@@ -24,21 +24,27 @@ from src.textutil import html_to_text
 SEARCH = "https://api.grants.gov/v1/api/search2"
 FETCH = "https://api.grants.gov/v1/api/fetchOpportunity"
 DETAIL_URL = "https://www.grants.gov/search-results-detail/{}"
-KEYWORDS = ["public health", "disease surveillance", "immunization", "epidemiology", "emergency preparedness",
-            "behavioral health", "maternal child health", "tribal health", "health equity", "infectious disease"]
+_GR = config.REPO["grants"]                       # agency, keywords and statuses come from the repository file
+KEYWORDS = list(_GR["keywords"])
+AGENCY_PREFIX = str(_GR.get("agency_prefix") or "HHS")
+STATUSES = "|".join(_GR.get("statuses") or ["posted"])   # Grants.gov takes posted|forecasted|closed|archived
 OUT_DIR = config.RAW_DIR / "funding"
 MIN_CHARS = 500
 
 
+HIT_STATUS = {}  # opportunity id -> posted / forecasted / closed, as Grants.gov listed it in the search
+
+
 def find_hhs_ids(limit: int) -> list:
-    """Ids of posted HHS opportunities, found by several health keywords."""
+    """Ids of the repository agency's opportunities (HHS by default), found by its keywords."""
     ids = []
     for kw in KEYWORDS:
-        resp = requests.post(SEARCH, json={"rows": 25, "keyword": kw, "oppStatuses": "posted"}, timeout=30)
+        resp = requests.post(SEARCH, json={"rows": 25, "keyword": kw, "oppStatuses": STATUSES}, timeout=30)
         resp.raise_for_status()
         for hit in resp.json()["data"]["oppHits"]:
-            if str(hit.get("agencyCode", "")).startswith("HHS") and hit["id"] not in ids:
+            if str(hit.get("agencyCode", "")).startswith(AGENCY_PREFIX) and hit["id"] not in ids:
                 ids.append(hit["id"])
+                HIT_STATUS[str(hit["id"])] = str(hit.get("oppStatus", "")).lower()
         if len(ids) >= limit:
             break
         time.sleep(1)
@@ -71,7 +77,7 @@ def _money(formatted: str) -> str:
     return f"${s}" if re.fullmatch(r"[\d,]+", s) else (s or "not listed")
 
 
-def build_notice(detail: dict) -> dict:
+def build_notice(detail: dict, opp_status: str = "") -> dict:
     """Grants.gov opportunity detail -> a raw funding document with labeled sections."""
     syn = detail["synopsis"]
     lst = lambda key: "; ".join(x["description"] for x in syn.get(key) or []) or "not listed"  # noqa: E731
@@ -96,7 +102,8 @@ def build_notice(detail: dict) -> dict:
     return {"id": f"gg-{detail['id']}", "collection": "funding", "source_type": "funding_notice",
             "title": detail["opportunityTitle"], "date": _iso(syn.get("postingDate", "")),
             "url": DETAIL_URL.format(detail["id"]), "opportunity_number": detail["opportunityNumber"],
-            "agency": syn.get("agencyName", ""), "sections": [s for s in sections if s["text"].strip()]}
+            "agency": syn.get("agencyName", ""), "opp_status": opp_status, "due_date": _iso(syn.get("responseDate", "")),
+            "sections": [s for s in sections if s["text"].strip()]}
 
 
 def fetch_grants_gov(limit: int) -> None:
@@ -108,7 +115,7 @@ def fetch_grants_gov(limit: int) -> None:
             continue
         resp = requests.post(FETCH, json={"opportunityId": int(opp_id)}, timeout=30)
         resp.raise_for_status()
-        notice = build_notice(resp.json()["data"])
+        notice = build_notice(resp.json()["data"], HIT_STATUS.get(str(opp_id), ""))
         path.write_text(json.dumps(notice, ensure_ascii=False, indent=2))
         print(f"saved: {notice['id']}  {notice['title'][:70]}")
         time.sleep(1)

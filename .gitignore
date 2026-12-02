@@ -6,3 +6,6 @@ data/raw/
 .DS_Store
 .pytest_cache/
 data/output/audit_log.jsonl
+data/repos/*/raw/
+data/output/*.pptx
+data/output/*.pdf

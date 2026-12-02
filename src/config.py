@@ -2,7 +2,12 @@
 import os
 from pathlib import Path
 
+from src.repository import data_dir, load_active
+
 ROOT = Path(__file__).resolve().parent.parent
+REPO = load_active()          # the active document repository (repositories/<NAV_REPO>.yaml)
+DATA_DIR = data_dir(REPO)
+_OWN = REPO["default_paths"]  # the original corpus keeps its eval and example files where they were
 
 # --- Models (one place to edit) -----------------------------------------------
 MODEL_FAST = "claude-haiku-5-5"      # Agent 0: router (quick classification)
@@ -22,14 +27,16 @@ TARGET_WORDS = 300       # section size goal (200-400 words)
 MAX_SECTION_WORDS = 450
 
 # --- Paths (env overrides let tests and demos point elsewhere) -------------------
-RAW_DIR = Path(os.getenv("NAV_RAW_DIR", ROOT / "data" / "raw"))
-INDEX_PATH = Path(os.getenv("NAV_INDEX_PATH", ROOT / "data" / "index" / "sections.jsonl"))
+RAW_DIR = Path(os.getenv("NAV_RAW_DIR", DATA_DIR / "raw"))
+INDEX_PATH = Path(os.getenv("NAV_INDEX_PATH", DATA_DIR / "index" / "sections.jsonl"))
 OUTPUT_DIR = Path(os.getenv("NAV_OUTPUT_DIR", ROOT / "data" / "output"))
 AUDIT_LOG_PATH = OUTPUT_DIR / "audit_log.jsonl"
-EXAMPLES_PATH = ROOT / "site" / "examples.json"
-QUESTIONS_PATH = ROOT / "eval" / "questions.json"
-EVAL_JSON_PATH = ROOT / "eval" / "results.json"
-EVAL_MD_PATH = ROOT / "eval" / "results.md"
+SUMMARIES_PATH = DATA_DIR / "summaries.json"
+VERSIONS_DIR = DATA_DIR / "versions"       # dated eCFR section snapshots used by "what changed"
+EXAMPLES_PATH = ROOT / "site" / "examples.json" if _OWN else DATA_DIR / "examples.json"
+QUESTIONS_PATH = ROOT / "eval" / ("questions.json" if _OWN else f"questions_{REPO['id']}.json")
+EVAL_JSON_PATH = ROOT / "eval" / "results.json" if _OWN else DATA_DIR / "eval_results.json"
+EVAL_MD_PATH = ROOT / "eval" / "results.md" if _OWN else DATA_DIR / "eval_results.md"
 STATIC_PAGE_PATH = ROOT / "docs" / "index.html"
 
 DISCLAIMER = ("Unofficial demo using public documents. Not legal advice. "
@@ -40,10 +47,6 @@ NOT_ADDRESSED = "These sources do not address this."
 
 # The topics the indexed documents cover. The out-of-scope reply lists these, and a test checks each one has
 # documents in the index, so the message cannot drift from the collection. (label, source id prefix or type)
-SCOPE_TOPICS = [
-    ("Interstate quarantine, isolation and detention: 42 CFR Part 70", "ecfr-42-70"),
-    ("Foreign quarantine, arriving travelers and imports: 42 CFR Part 71", "ecfr-42-71"),
-    ("Confidentiality of substance use disorder patient records: 42 CFR Part 2", "ecfr-42-2"),
-    ("HHS funding opportunities posted on Grants.gov", "funding_notice"),
-    ("Federal Register notices from the CDC and HRSA", "federal_register"),
-]
+# They come from the active repository file.
+SCOPE_TOPICS = [(t["label"], t["key"]) for t in REPO["scope_topics"]]
+MIN_COVERAGE = float(REPO["retrieval"]["min_coverage"])

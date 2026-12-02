@@ -7,9 +7,9 @@ CLI: python -m src.app "What does 42 CFR 70.6 say about ...?"
 """
 import sys
 
-from src import config
+from src import compare, config
 from src.answer import answer
-from src.retrieve import document_sections, search
+from src.retrieve import coverage, document_sections, search
 from src.router import route
 from src.summarize import passages_for
 from src.verify import verify
@@ -24,6 +24,20 @@ OUT_OF_SCOPE = ("That is outside what I can do. I only restate what the indexed 
                 "I can help with these topics:\n\n" + "\n".join(f"- {label}" for label, _ in config.SCOPE_TOPICS))
 
 
+def compare_response(question: str, found: dict) -> dict:
+    """A 'what changed' question, answered by code from two dated eCFR versions. No model call at all."""
+    out = {"question": question, "category": "compare", "reason": "Matched by code as a what-changed question; no model was used.",
+           "status": "compared", "message": compare.HELP, "statements": [], "passages": [], "problems": [], "warnings": [],
+           "served_by": {}}
+    if found["section"] and found["dates"]:
+        try:
+            result = compare.compare(found["section"], found["dates"][0], found["dates"][1] if len(found["dates"]) > 1 else "current")
+            out.update(message=compare.to_markdown(result), comparison=result)
+        except compare.CompareError as err:
+            out.update(message=f"{err}\n\n{compare.HELP}")
+    return out
+
+
 def _view(sec: dict) -> dict:
     """A passage as the UI shows it."""
     return {"id": sec["id"], "label": sec["label"], "url": sec["url"], "heading": sec["heading"],
@@ -33,10 +47,13 @@ def _view(sec: dict) -> dict:
 def answer_question(question: str, collection: str = None, *, client=None, use_level2: bool = True,
                     scope_unit: str = None) -> dict:
     """Run the whole pipeline for one question. Always returns a dict with a `status`:
-    answered | refused | not_addressed | withheld | out_of_scope.
+    answered | refused | not_addressed | withheld | out_of_scope | compared.
 
     `scope_unit` (a document id from src.find) limits the question to that one document: its own
     text is used instead of search results. The router, refusal paths and verifier still apply."""
+    found = compare.intent(question)
+    if found:  # "what changed in 435.916 since 2026-01-01?": a code diff of two dated versions, never a model answer
+        return compare_response(question, found)
     served = {}
     meta = {}
     rt = route(question, client=client, meta=meta)
@@ -52,6 +69,8 @@ def answer_question(question: str, collection: str = None, *, client=None, use_l
         hits = passages_for(scope_unit)[0]  # the chosen document only
     else:
         hits = search(question, collection, k=config.TOP_K)
+        if hits and config.MIN_COVERAGE > 0 and coverage(question, hits[0]) < config.MIN_COVERAGE:
+            hits = []  # the best passage shares too few of the question's words: say so instead of stretching it
         if cat == "summary" and hits:  # summarizing a notice: give the model the whole notice, not just top slices
             hits = document_sections(hits[0]["doc_id"]) or hits
     out["passages"] = [_view(h) for h in hits]

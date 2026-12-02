@@ -1,0 +1,319 @@
+{
+ "ecfr-42-2": {
+  "as_of": "2026-11-25",
+  "date": "2026-11-25",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-70": {
+  "as_of": "2026-11-25",
+  "date": "2026-11-25",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-71": {
+  "as_of": "2026-11-25",
+  "date": "2026-11-25",
+  "source_type": "ecfr"
+ },
+ "fr-2026-22775": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22819": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22820": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22821": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22881": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-10",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23004": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-12",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23114": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-13",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23204": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23205": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23206": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23223": {
+  "action": "",
+  "agency": "health-resources-and-services-administration",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23301": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-17",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23798": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-23",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23799": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-23",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23909": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-24",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23954": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-25",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23957": {
+  "action": "",
+  "agency": "health-resources-and-services-administration",
+  "comments_close_on": "",
+  "date": "2026-11-25",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-24284": {
+  "action": "",
+  "agency": "centers-for-disease-control-and-prevention",
+  "comments_close_on": "",
+  "date": "2026-11-30",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "gg-337086": {
+  "agency": "Centers for Disease Control - OPHPR",
+  "date": "2022-01-13",
+  "due_date": "2027-02-11",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-347990": {
+  "agency": "Rene A Vasquez\nGrantor",
+  "date": "2023-05-18",
+  "due_date": "2028-09-04",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-353623": {
+  "agency": "National Institutes of Health",
+  "date": "2024-04-18",
+  "due_date": "2027-04-18",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-355044": {
+  "agency": "Terrin  Brown\nGrantor",
+  "date": "2024-06-20",
+  "due_date": "2028-05-12",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-355417": {
+  "agency": "Linton C Browning\nGrants Management Specialist",
+  "date": "2024-10-07",
+  "due_date": "2028-10-26",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-356316": {
+  "agency": "National Institutes of Health",
+  "date": "2024-09-03",
+  "due_date": "2027-09-28",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-357074": {
+  "agency": "National Institutes of Health",
+  "date": "2024-11-12",
+  "due_date": "2027-01-07",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-357121": {
+  "agency": "National Institutes of Health",
+  "date": "2024-11-14",
+  "due_date": "2027-04-20",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-359004": {
+  "agency": "National Institutes of Health",
+  "date": "2026-02-11",
+  "due_date": "2029-03-05",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-359695": {
+  "agency": "National Institutes of Health",
+  "date": "2026-05-04",
+  "due_date": "2028-11-05",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-360006": {
+  "agency": "Stephanie Bogan\nGrantor",
+  "date": "2025-07-11",
+  "due_date": "2027-04-01",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-360008": {
+  "agency": "Stephanie Bogan\nGrantor",
+  "date": "2025-07-11",
+  "due_date": "2028-05-16",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-360048": {
+  "agency": "National Institutes of Health",
+  "date": "2026-10-06",
+  "due_date": "2027-01-26",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-360366": {
+  "agency": "National Institutes of Health",
+  "date": "2026-10-06",
+  "due_date": "2027-01-26",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-360873": {
+  "agency": "National Institutes of Health",
+  "date": "2026-10-06",
+  "due_date": "2029-06-20",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-361754": {
+  "agency": "Office of the Assistant Secretary for Health",
+  "date": "2026-04-03",
+  "due_date": "2027-01-11",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-361833": {
+  "agency": "National Institutes of Health",
+  "date": "2026-09-01",
+  "due_date": "2028-10-09",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-362672": {
+  "agency": "National Institutes of Health",
+  "date": "2026-06-04",
+  "due_date": "2029-02-09",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-364217": {
+  "agency": "Stephanie Bogan\nGrantor",
+  "date": "2026-11-04",
+  "due_date": "",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ },
+ "gg-364267": {
+  "agency": "Stephanie Bogan\nGrantor",
+  "date": "2026-11-13",
+  "due_date": "2026-12-14",
+  "opp_status": "",
+  "source_type": "funding_notice"
+ }
+}
