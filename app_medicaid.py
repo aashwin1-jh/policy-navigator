@@ -1,8 +1,8 @@
-"""Entry file for a second deployment that runs the Medicaid and CHIP repository (hhs_medicaid).
+"""Entry file for the Medicaid & CHIP Policy Navigator (repository hhs_medicaid).
 
     streamlit run app_medicaid.py
 
-It only selects the repository, then runs the same app. Leave the deployment's Secrets empty for browse mode.
+It only selects the repository, then runs the shared app. This product has no AI features and needs no Secrets.
 """
 import os
 import runpy

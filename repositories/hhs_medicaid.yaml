@@ -13,6 +13,8 @@ federal_register:
   limit: 30
 app_title: "Medicaid & CHIP Policy Navigator"
 live: false          # no AI features in this app: they were never evaluated on these documents
+disclaimer: "Not an official CMS or HHS product. Not legal advice. A qualified person must interpret these documents."
+example_section: "435.916"      # shown as the example on the Compare page and in search hints
 example_searches: ["renewal of eligibility", "managed care", "435.916", "state plan", "fair hearing", "CHIP"]
 retrieval:
   min_coverage: 0.0

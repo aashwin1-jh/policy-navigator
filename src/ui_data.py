@@ -34,12 +34,12 @@ def data_page() -> None:
     sets = dq.datasets()
     ds = sets[0] if len(sets) == 1 else st.selectbox("Dataset", sets, format_func=lambda d: d["title"])
     if not dq.available(ds["id"]):
-        st.info(f"The data file has not been downloaded yet. Run `python -m src.ingest_data --repo {config.REPO['id']}`.")
+        st.info("The data file is not available.")
         return
     _, meta = dq.load(ds["id"])
     st.caption(f"**{md(ds['title'])}** ({md(ds['publisher'])}). {meta['rows']:,} rows, months {dq.period_label(meta['oldest_period'])} to "
                f"{dq.period_label(meta['newest_period'])}; retrieved {meta['retrieved']}; publisher's last update "
-               f"{(meta.get('modified') or 'not recorded')[:10]}. [Dataset page]({ds['landing_page']}). Free: no AI is used on this page.")
+               f"{(meta.get('modified') or 'not recorded')[:10]}. [Dataset page]({ds['landing_page']}).")
     known, names, months = dq.measures(ds["id"]), dq.states(ds["id"]), dq.periods(ds["id"])
     c1, c2 = st.columns([1, 1.4])
     measure = c1.selectbox("Measure", list(known), format_func=lambda k: known[k]["label"], key="data_measure")
@@ -82,8 +82,8 @@ def data_page() -> None:
         st.caption("Note: " + md(note))
     if len(result["notes"]) > 6:
         st.caption(f"...and {len(result['notes']) - 6} more cells without a number; see the table.")
-    st.markdown("#### Ask about this data")
-    asked = st.text_input("Answered by code, not by AI: it points to the controls above or declines.", key="data_ask",
+    st.markdown("#### Questions about this data")
+    asked = st.text_input("This box does not answer questions. It points you to the controls above, or says why it cannot answer.", key="data_ask",
                           placeholder="e.g. Virginia total enrollment in 2026")
     reply = dq.ask(asked, ds["id"])
     if reply["kind"] == "refused":

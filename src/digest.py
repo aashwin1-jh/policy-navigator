@@ -112,7 +112,7 @@ def chart_types(d: dict) -> bytes:
     ax.set_xlabel("Documents")
     ax.spines["left"].set_visible(False)
     ax.tick_params(left=False)
-    ax.set_title(f"{d['documents']} documents in this repository", loc="left", color=INK, fontweight="bold")
+    ax.set_title(f"{d['documents']} documents in this collection", loc="left", color=INK, fontweight="bold")
     return _png(fig)
 
 

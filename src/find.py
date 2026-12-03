@@ -10,7 +10,7 @@ from src import config
 from src.retrieve import STOPWORDS, load_sections, search, stem
 from src.split import make_label
 
-SOURCE_NAMES = {"ecfr": "eCFR section", "federal_register": "Federal Register notice", "funding_notice": "Funding notice"}
+SOURCE_NAMES = {"ecfr": "eCFR section", "federal_register": "Federal Register document", "funding_notice": "Funding notice"}
 SECTION_NUMBER = re.compile(r"(?<![\d.])(\d{1,3}\.\d{1,3})(?![\d.])")
 _cache = {}
 

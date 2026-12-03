@@ -149,8 +149,8 @@ def test_a_key_alone_does_not_unlock_anything(monkeypatch, tmp_path):
 
 def test_the_digest_page_shows_charts_and_offers_no_downloads(monkeypatch, tmp_path):
     at = go(fresh(monkeypatch, tmp_path).run(), "Digest")
-    next(b for b in at.button if b.label == "Build the digest").click().run()
-    assert not at.exception and any("130 documents" in m.value for m in at.markdown)
+    next(b for b in at.button if b.label == "Show charts").click().run()
+    assert not at.exception and "130 documents" not in " ".join(m.value for m in at.markdown)   # no counts of things the page does not list
     assert any(c.value.startswith("As of ") and config.DISCLAIMER in c.value for c in at.caption)
     assert "download_button" not in {el.type for el in at.main}
     src = (config.ROOT / "app.py").read_text()

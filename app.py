@@ -96,10 +96,10 @@ def compare_page() -> None:
     from src import compare  # plain code: fetches two dated eCFR versions, no API key
     from src.render import md
     title = config.REPO["ecfr"]["title"]
-    st.caption(f"Compares two dated versions of one section of {title} CFR, paragraph by paragraph. Made by code from the eCFR's own "
-               "version history: free, no AI, and it reports differences in the text without saying what they mean.")
+    st.caption(f"Shows how the text of one section of {title} CFR differs between two dates, paragraph by paragraph, using the eCFR's "
+               "version history. It does not say what a difference means. Dates not already downloaded are fetched from ecfr.gov.")
     c1, c2, c3 = st.columns([1.2, 1, 1])
-    section = c1.text_input("Section number", placeholder="e.g. 435.916 or 70.6", key="cmp_section").strip().lstrip("§ ").strip()
+    section = c1.text_input("Section number", placeholder=f"e.g. {config.EXAMPLE_SECTION}", key="cmp_section").strip().lstrip("§ ").strip()
     start = c2.date_input("From", value=date.today() - timedelta(days=365), key="cmp_from")
     current = c3.checkbox("Compare with the current text", value=True, key="cmp_current")
     end = None if current else c3.date_input("To", value=date.today(), key="cmp_to")
@@ -114,29 +114,24 @@ def compare_page() -> None:
         st.markdown(md(st.session_state["cmp_result"]))
     saved = compare.saved()
     if saved:
-        st.caption("Saved versions (work offline): " + "; ".join(f"{t} CFR {s} ({', '.join(d)})" for t, s, d in saved))
+        st.caption("Already downloaded: " + "; ".join(f"{t} CFR {s} ({', '.join(d)})" for t, s, d in saved))
 
 
 # ---- digest: PowerPoint and PDF from saved files only ------------------------------------------------
 def digest_page() -> None:
-    from src import digest  # no model, no API library
-    st.caption("Charts of what this repository holds, built from saved files only: free, no AI call.")
-    if st.button("Build the digest"):
+    from src import data_chart, digest  # no model, no API library
+    funding = " and funding notice charts" if config.REPO.get("grants") else ""
+    reported = " and the reported figures for selected states" if config.REPO.get("datasets") else ""
+    st.caption(f"Charts of the number of documents held by type{reported}{funding}.")
+    if st.button("Show charts"):
         with st.spinner("Building..."):
             st.session_state["digest_data"] = digest.collect()
     data = st.session_state.get("digest_data")
     if data:
-        parts = [f"{data['documents']} documents", f"{len(data['federal_register'])} newest notices"]
-        if data["funding"]:
-            parts.append(f"{len(data['funding'])} funding notices")
-        if data["changes"]:
-            parts.append(f"{len(data['changes'])} comparisons")
-        st.write(" · ".join(parts))
         st.image(digest.chart_types(data), width=560)
         for png in (digest.chart_ceilings(data), digest.chart_deadlines(data)):
             if png:
                 st.image(png, width=760)
-        from src import data_chart
         for result in data.get("data", []):
             st.image(data_chart.line_chart(result), width=760)
         st.caption(data["footer"])
@@ -150,6 +145,10 @@ def data_page() -> None:
 
 # ---- about -----------------------------------------------------------------------------------------
 def about_page() -> None:
+    if not config.LIVE_ENABLED:
+        from src.ui_about import product_about
+        product_about()
+        return
     rows = {"Find": "Keyword search over every document, exact section jump, read the full text. Free, no AI",
             "Chat": "Ask questions and follow-ups, optionally about one document; every answer is cited. Needs the password, 5 requests per session",
             "Data": "What states reported in a public data table: chart, table and cited statements. Free, no AI",
@@ -183,7 +182,8 @@ mermaid.initialize({{startOnLoad: true}});</script>""", height=760, scrolling=Tr
 st.title(TITLE)
 page = st.sidebar.radio("Page", PAGES, key="page")
 st.warning(config.DISCLAIMER)
-st.sidebar.caption(f"Repository: **{config.REPO['name']}** (`{config.REPO['id']}`). Switch with `NAV_REPO=<id>`.")
+if config.LIVE_ENABLED:   # a note for people running the project; not shown in a finished product
+    st.sidebar.caption(f"Repository: **{config.REPO['name']}** (`{config.REPO['id']}`). Switch with `NAV_REPO=<id>`.")
 if page not in PAGES:   # a page that is not offered here (for example Chat without live features)
     page = "Find"
 _ = {"Find": find_page, "Chat": chat_page, "Compare": compare_page, "Data": data_page, "Digest": digest_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None

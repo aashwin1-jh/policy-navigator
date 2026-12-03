@@ -11,8 +11,8 @@ from src.ui import summary_button, summary_view
 DEFAULT_SEARCHES = ["quarantine", "confidentiality of records", "award ceiling", "70.6", "airline report illness", "eligibility"]
 EXAMPLE_SEARCHES = config.REPO.get("example_searches") or DEFAULT_SEARCHES      # a repository can list its own
 COLLECTIONS = {"All documents": None, "Policy (regulations and notices)": "policy", "Funding notices": "funding"}
-TYPES = {"eCFR sections": "ecfr", "Federal Register notices": "federal_register", "Funding notices": "funding_notice"}
-TYPE_NAMES = {"eCFR section": "eCFR sections", "Federal Register notice": "Federal Register notices", "Funding notice": "Funding notices"}
+TYPES = {"eCFR sections": "ecfr", "Federal Register documents": "federal_register", "Funding notices": "funding_notice"}
+TYPE_NAMES = {"eCFR section": "eCFR sections", "Federal Register document": "Federal Register documents", "Funding notice": "Funding notices"}
 PAGE_SIZE = 8
 
 
@@ -49,8 +49,11 @@ def result_card(r: dict, tag: str, exact: bool = False) -> None:
 
 def find_page() -> None:
     s = find.stats()
-    st.caption(f"{s['documents']} documents ({', '.join(f'{n} {TYPE_NAMES[k]}' for k, n in s['by_type'].items())}), {s['sections']} sections. "
-               "Search is free and uses no AI.")
+    counts = ", ".join(f"{n} {TYPE_NAMES[k]}" for k, n in s["by_type"].items())
+    if config.LIVE_ENABLED:
+        st.caption(f"{s['documents']} documents ({counts}), {s['sections']} sections. Search is free and uses no AI.")
+    else:
+        st.caption(f"Search {s['documents']} documents ({counts}). Search matches words and section numbers; it does not answer questions.")
     query = st.text_input("Search the documents", key="find_q", placeholder="e.g. " + ", ".join(EXAMPLE_SEARCHES[:4]))
     held = [name for name in TYPES if name in {TYPE_NAMES[k] for k in s["by_type"]}]      # only the document types this repository holds
     if "Funding notices" in held:
@@ -72,7 +75,7 @@ def find_page() -> None:
     for e in exact:
         result_card({**e, "snippet": "", "match_heading": ""}, "exact", exact=True)
     if not results and not exact:
-        st.info("No documents contain those words. Try a shorter or different word, or a section number such as 70.6.")
+        st.info("No documents contain those words. Try a shorter or different word, or a section number such as " + config.EXAMPLE_SECTION + ".")
         return
     shown = st.session_state.get("find_shown", PAGE_SIZE)
     st.write(f"**{len(results)} documents** match" + (f" (showing {min(shown, len(results))})" if len(results) > shown else ""))
