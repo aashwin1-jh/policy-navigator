@@ -152,6 +152,19 @@ def test_fetched_versions_are_saved_so_the_comparison_works_offline(versions_dir
     assert "same on both dates" in compare.to_markdown(compare.compare("435.916", "2026-01-01", "2026-11-25", title=42, get=get))
 
 
+def test_the_section_sign_survives_when_the_ecfr_names_no_encoding(versions_dir):
+    """The eCFR sends UTF-8 bytes with no charset, and `requests` then guesses Latin-1 for .text ('§' becomes 'Â§')."""
+    raw = xml("435.916", ["(a) Except as provided in § 435.919, the agency must renew eligibility."]).encode("utf-8")
+
+    def get(url, params=None, timeout=None):
+        return SimpleNamespace(status_code=200, content=raw, text=raw.decode("latin-1"))
+    rec = compare.fetch_section(42, "435.916", "2026-12-01", get=get)
+    assert rec["heading"].startswith("§ 435.916") and "§ 435.919" in rec["text"]
+    assert "Â" not in rec["heading"] + rec["text"]
+    saved = compare._path(42, "435.916", "2026-12-01").read_text(encoding="utf-8")           # the offline copy is clean too
+    assert "§ 435.919" in saved and "Â" not in saved
+
+
 def test_a_date_the_ecfr_does_not_have_gives_a_plain_error(versions_dir):
     with pytest.raises(compare.CompareError, match="no text for 42 CFR 435.916 on 2010-01-01"):
         compare.compare("435.916", "2010-01-01", "2026-11-25", title=42, get=fake_get({"2026-11-25": NEW}, []))
