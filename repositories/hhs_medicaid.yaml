@@ -28,6 +28,35 @@ scope_topics:
   - {label: "CHIP allotments and grants to states: 42 CFR Part 457", key: ecfr-42-457}
   - {label: "HHS funding opportunities posted on Grants.gov", key: funding_notice}
   - {label: "Federal Register rules and notices from CMS", key: federal_register}
+  - {label: "State Medicaid and CHIP enrollment counts reported to CMS (Data page)", key: "dataset:medicaid_chip_enrollment"}
+# Public aggregate data shown on the Data page. Code only: the tool reports cells from the saved file and never interprets.
+# Column names are the CSV file's own header, verified against the November 2026 release on 2026-12-02.
+# (The data dictionary and the datastore API spell some of them differently; the file is the source used here.)
+datasets:
+  - id: medicaid_chip_enrollment
+    title: "State Medicaid and CHIP Applications, Eligibility Determinations, and Enrollment Data"
+    publisher: Centers for Medicare & Medicaid Services
+    source: data_medicaid_gov          # names the adapter in src/ingest_data.py
+    identifier: "6165f45b-ca93-5bb5-9d06-db29c692a360"
+    landing_page: "https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360"
+    api_base: "https://data.medicaid.gov/api/1"
+    state_field: "State Abbreviation"
+    state_name_field: "State Name"
+    period_field: "Reporting Period"           # YYYYMM
+    status_field: "Preliminary or Updated"
+    status_values: {P: preliminary, U: updated}   # any other value is shown as "status not recorded"
+    final_field: "Final Report"
+    footnote_suffix: " - footnotes"            # every measure column has a matching "<column> - footnotes" column
+    measures:                                  # the only measures the tool may show
+      - {key: total_enrollment, column: "Total Medicaid and CHIP Enrollment", label: "Total Medicaid and CHIP enrollment"}
+      - {key: medicaid_enrollment, column: "Total Medicaid Enrollment", label: "Total Medicaid enrollment"}
+      - {key: chip_enrollment, column: "Total CHIP Enrollment", label: "Total CHIP enrollment"}
+      - {key: adult_medicaid_enrollment, column: "Total Adult Medicaid Enrollment", label: "Total adult Medicaid enrollment"}
+      - {key: child_enrollment, column: "Medicaid and CHIP Child Enrollment", label: "Medicaid and CHIP child enrollment"}
+      - {key: determinations, column: "Total Medicaid and CHIP Determinations", label: "Total Medicaid and CHIP determinations"}
+    digest_measure: total_enrollment
+    digest_states: [VA, MD, DC, NE]            # states charted in the digest
+    digest_months: 24
 router:
   documents: "U.S. Medicaid and CHIP documents SAY:\nFederal Register rules and notices from CMS, eCFR Title 42 regulations, and HHS funding notices"
   topics: "Medicaid and CHIP eligibility and renewals, state plan administration, managed care, Medicaid services, HHS funding notices, CMS rules and notices"

@@ -11,7 +11,7 @@ import io
 import re
 from datetime import date
 
-from src import compare, config, find, status
+from src import compare, config, data_chart, data_query, find, status
 from src.summary_store import get_cached
 
 BLUE, GRAY, INK, MUTED = "#257de0", "#9c9c9c", "#191919", "#666666"
@@ -34,6 +34,19 @@ def _first_statements(uid: str) -> list:
         cit = st["citations"][0] if st.get("citations") else None
         if cit:
             out.append({"text": st["text"], "quote": _short(cit["cited_text"], 260), "source": cit.get("document_title", "")})
+    return out
+
+
+def collect_data() -> list:
+    """One query result per dataset in the repository: the digest measure for the digest states over the newest months.
+    Empty when the repository lists no dataset or its file has not been downloaded."""
+    out = []
+    for ds in data_query.datasets():
+        if not data_query.available(ds["id"]) or not ds.get("digest_states"):
+            continue
+        months = data_query.periods(ds["id"])[-int(ds.get("digest_months", 24)):]
+        measure = ds.get("digest_measure") or ds["measures"][0]["key"]
+        out.append(data_query.query(ds["id"], measure, ds["digest_states"][:data_chart.MAX_STATES], months[0], months[-1]))
     return out
 
 
@@ -63,10 +76,13 @@ def collect(today: date = None) -> dict:
             changes.append(compare.compare(section, dates[0], dates[-1], title=title))
         except compare.CompareError:
             pass
-    return {"repo": config.REPO["name"], "repo_id": config.REPO["id"], "generated": today.isoformat(),
+    data = collect_data()
+    retrieved = ", ".join(sorted({r["citation"]["retrieved"] for r in data if r["citation"]["retrieved"]}))
+    return {"data": data, "repo": config.REPO["name"], "repo_id": config.REPO["id"], "generated": today.isoformat(),
             "as_of": status.snapshot_date(), "documents": len(units), "by_type": by_type, "federal_register": fr,
             "funding": funding[:MAX_FUNDING], "funding_total": len(funding), "changes": changes,
-            "footer": f"As of {status.snapshot_date() or today.isoformat()} · generated {today.isoformat()} · {config.DISCLAIMER}"}
+            "footer": f"As of {status.snapshot_date() or today.isoformat()} · generated {today.isoformat()}"
+                      + (f" · data retrieved {retrieved}" if retrieved else "") + f" · {config.DISCLAIMER}"}
 
 
 # ---- charts (static images: one series each, so no legend; values are labeled on the marks) ---------------
@@ -218,6 +234,14 @@ def to_pptx(d: dict) -> bytes:
             picture(s, png)
             s.notes_slide.notes_text_frame.text = "\n".join(f"{f['title']}: {f['url']}" for f in d["funding"])
 
+    for r in d.get("data", []):
+        s = slide(f"Reported data: {r['measure']['label']}")
+        picture(s, data_chart.line_chart(r, width=12, height=4.6), box_h=4.7)
+        cit = r["citation"]   # the short form fits the slide; the full filter is in the speaker notes
+        text(s, 0.6, 6.2, 12.1, 0.7, f"{data_query.FIXED_NOTE} Source: {cit['title']}, {cit['publisher']}. "
+             f"Retrieved {cit['retrieved'] or 'date not recorded'}. {cit['landing_page']}", 9, False, muted)
+        s.notes_slide.notes_text_frame.text = "\n".join(st["text"] for st in data_query.statements(r)) + "\n" + data_query.cite(r["citation"])
+
     for c in d["changes"]:
         s = slide(f"What changed: {c['title']} CFR {c['section']}")
         tf = text(s, 0.6, 1.4, 12.1, 5.4, f"Text on {c['from']} compared with {c['to']} (by code, from two dated eCFR versions)", 13, color=muted)
@@ -300,6 +324,13 @@ def to_pdf(d: dict) -> bytes:
         for f in d["funding"]:
             ceiling = f"${f['ceiling']:,}" if f["ceiling"] else "no ceiling stated"
             flow.append(Paragraph(f"{link(f['url'], f['title'])}: {escape(ceiling)}. {escape(f['status']['label'])}.", body))
+    for r in d.get("data", []):
+        flow += [PageBreak(), Paragraph(escape(f"Reported data: {r['measure']['label']}"), h2), image(data_chart.line_chart(r)),
+                 Spacer(1, 6), Paragraph(escape(data_query.FIXED_NOTE), body)]
+        for st in data_query.statements(r):
+            flow.append(Paragraph(escape(st["text"]), body))
+        cit = r["citation"]
+        flow.append(Paragraph(escape(data_query.cite(cit).rsplit(" ", 1)[0]) + " " + link(cit["landing_page"]), small))
     for c in d["changes"]:
         cite = f"{c['title']} CFR {c['section']}"
         flow.append(Paragraph(escape(f"What changed: {cite}"), h2))

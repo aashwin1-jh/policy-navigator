@@ -1,0 +1,11 @@
+{
+ "reviewed": false,
+ "dataset": "medicaid_chip_enrollment",
+ "source_file": "pi-dataset-november-2026-release.csv",
+ "cases": 12,
+ "numeric_fidelity": 100.0,
+ "numeric_cases": 8,
+ "refusal_accuracy": 100.0,
+ "refusal_cases": 4,
+ "failures": []
+}

@@ -38,6 +38,13 @@ def load(repo_id: str) -> dict:
             raise RepositoryError(f"{path.name}: router.{key} is missing")
     if not isinstance(repo["ecfr"].get("title"), int) or not repo["ecfr"].get("parts"):
         raise RepositoryError(f"{path.name}: ecfr needs a title number and at least one part")
+    repo.setdefault("datasets", [])   # optional: public data tables for the Data page
+    for ds in repo["datasets"]:
+        need = ("id", "title", "publisher", "source", "identifier", "landing_page", "state_field", "period_field",
+                "status_field", "footnote_suffix", "measures")
+        lacking = [k for k in need if k not in ds]
+        if lacking:
+            raise RepositoryError(f"{path.name}: dataset {ds.get('id', '?')!r} is missing: {', '.join(lacking)}")
     repo["id"] = repo_id
     repo.setdefault("default_paths", False)
     repo.setdefault("retrieval", {}).setdefault("min_coverage", 0.0)

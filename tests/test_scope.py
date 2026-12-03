@@ -18,6 +18,10 @@ def test_every_listed_topic_has_documents_in_the_real_index():
     """The note must never promise a topic the collection does not contain (real data/index, not the test fixture)."""
     sections = load_sections()
     for label, key in config.SCOPE_TOPICS:
+        if key.startswith("dataset:"):                 # a data topic is checked against the saved data file instead of the index
+            from src import data_query
+            assert data_query.load(key.split(":", 1)[1])[0], f"no rows for topic {label!r}"
+            continue
         have = [s for s in sections if s["source_type"] == key or s["id"].startswith(key + ":") or s["id"].startswith(key + "#")]
         assert have, f"no documents for topic {label!r}"
 

@@ -30,8 +30,11 @@ Policy & Funding Navigator: finds and restates what public health documents SAY.
 - Status metadata only: python -m src.split --meta-only
 - What changed: python -m src.compare <section> <from YYYY-MM-DD> [to]
 - Digest: python -m src.digest
+- Data tables: python -m src.ingest_data --repo <id> (or --from-file <csv>)
+- Data evaluation (free, no model): NAV_REPO=<id> python -m eval.run_data_eval
 
 ## Repositories
 - The active repository is repositories/<NAV_REPO>.yaml (default hhs_public_health). Never hard-code an agency, CFR title or topic in src/.
 - data/index/sections.jsonl of the default repository is the frozen evaluation snapshot: do not rebuild it casually.
+- Data modules are code only and never interpret.
 - Compare, status, pinpoint and digest are code only: they must never import the API library or call a model.

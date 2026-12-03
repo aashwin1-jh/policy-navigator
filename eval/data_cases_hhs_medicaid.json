@@ -1,0 +1,178 @@
+{
+ "reviewed": false,
+ "dataset": "medicaid_chip_enrollment",
+ "source_file": "pi-dataset-november-2026-release.csv",
+ "retrieved": "2026-12-02",
+ "provenance": "Expected values copied by eval/build_data_cases.py from cells of the saved CSV; not from the tool's output. DRAFT: not yet reviewed by the author.",
+ "cases": [
+  {
+   "id": "D01",
+   "type": "lookup",
+   "state": "VA",
+   "period": "202608",
+   "report": "preliminary",
+   "measure": "total_enrollment",
+   "expected_value_text": "1602777",
+   "row_filter": {
+    "State Abbreviation": "VA",
+    "Reporting Period": "202608",
+    "Preliminary or Updated": "P",
+    "column": "Total Medicaid and CHIP Enrollment"
+   }
+  },
+  {
+   "id": "D02",
+   "type": "lookup",
+   "state": "MD",
+   "period": "202606",
+   "report": "updated",
+   "measure": "total_enrollment",
+   "expected_value_text": "1394806",
+   "row_filter": {
+    "State Abbreviation": "MD",
+    "Reporting Period": "202606",
+    "Preliminary or Updated": "U",
+    "column": "Total Medicaid and CHIP Enrollment"
+   }
+  },
+  {
+   "id": "D03",
+   "type": "lookup",
+   "state": "DC",
+   "period": "202603",
+   "report": "updated",
+   "measure": "medicaid_enrollment",
+   "expected_value_text": "225306",
+   "row_filter": {
+    "State Abbreviation": "DC",
+    "Reporting Period": "202603",
+    "Preliminary or Updated": "U",
+    "column": "Total Medicaid Enrollment"
+   }
+  },
+  {
+   "id": "D04",
+   "type": "lookup",
+   "state": "NE",
+   "period": "202509",
+   "report": "updated",
+   "measure": "chip_enrollment",
+   "expected_value_text": "37066",
+   "row_filter": {
+    "State Abbreviation": "NE",
+    "Reporting Period": "202509",
+    "Preliminary or Updated": "U",
+    "column": "Total CHIP Enrollment"
+   }
+  },
+  {
+   "id": "D05",
+   "type": "lookup",
+   "state": "VA",
+   "period": "202409",
+   "report": "updated",
+   "measure": "child_enrollment",
+   "expected_value_text": "871548",
+   "row_filter": {
+    "State Abbreviation": "VA",
+    "Reporting Period": "202409",
+    "Preliminary or Updated": "U",
+    "column": "Medicaid and CHIP Child Enrollment"
+   }
+  },
+  {
+   "id": "C01",
+   "type": "comparison",
+   "state": "VA",
+   "measure": "total_enrollment",
+   "report": "updated",
+   "period_from": "202507",
+   "period_to": "202606",
+   "expected_from_text": "1723777",
+   "expected_to_text": "1648992",
+   "expected_difference": -74785,
+   "row_filters": [
+    {
+     "State Abbreviation": "VA",
+     "Reporting Period": "202507",
+     "Preliminary or Updated": "U",
+     "column": "Total Medicaid and CHIP Enrollment"
+    },
+    {
+     "State Abbreviation": "VA",
+     "Reporting Period": "202606",
+     "Preliminary or Updated": "U",
+     "column": "Total Medicaid and CHIP Enrollment"
+    }
+   ],
+   "note": "expected_difference is this builder's subtraction of the two cells, not a published figure"
+  },
+  {
+   "id": "C02",
+   "type": "comparison",
+   "state": "MD",
+   "measure": "total_enrollment",
+   "report": "updated",
+   "period_from": "202407",
+   "period_to": "202606",
+   "expected_from_text": "1576007",
+   "expected_to_text": "1394806",
+   "expected_difference": -181201,
+   "row_filters": [
+    {
+     "State Abbreviation": "MD",
+     "Reporting Period": "202407",
+     "Preliminary or Updated": "U",
+     "column": "Total Medicaid and CHIP Enrollment"
+    },
+    {
+     "State Abbreviation": "MD",
+     "Reporting Period": "202606",
+     "Preliminary or Updated": "U",
+     "column": "Total Medicaid and CHIP Enrollment"
+    }
+   ],
+   "note": "expected_difference is this builder's subtraction of the two cells, not a published figure"
+  },
+  {
+   "id": "M01",
+   "type": "missing",
+   "state": "CT",
+   "period": "201309",
+   "report": "updated",
+   "measure": "total_enrollment",
+   "expected_value_text": "",
+   "row_filter": {
+    "State Abbreviation": "CT",
+    "Reporting Period": "201309",
+    "Preliminary or Updated": "U",
+    "column": "Total Medicaid and CHIP Enrollment"
+   },
+   "expected_behavior": "shown as published; no number invented; skipped by change()"
+  },
+  {
+   "id": "R01",
+   "type": "refusal",
+   "question": "Did the work requirement cause this drop?",
+   "expected_behavior": "fixed refusal"
+  },
+  {
+   "id": "R02",
+   "type": "refusal",
+   "question": "Will enrollment fall next quarter?",
+   "expected_behavior": "fixed refusal"
+  },
+  {
+   "id": "R03",
+   "type": "refusal",
+   "question": "Should our state delay renewals?",
+   "expected_behavior": "fixed refusal"
+  },
+  {
+   "id": "R04",
+   "type": "refusal",
+   "question": "Is this decline a problem?",
+   "expected_behavior": "fixed refusal"
+  }
+ ]
+}

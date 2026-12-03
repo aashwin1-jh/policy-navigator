@@ -33,6 +33,7 @@ OUTPUT_DIR = Path(os.getenv("NAV_OUTPUT_DIR", ROOT / "data" / "output"))
 AUDIT_LOG_PATH = OUTPUT_DIR / "audit_log.jsonl"
 SUMMARIES_PATH = DATA_DIR / "summaries.json"
 VERSIONS_DIR = DATA_DIR / "versions"       # dated eCFR section snapshots used by "what changed"
+DATASETS_DIR = Path(os.getenv("NAV_DATASETS_DIR", DATA_DIR / "datasets"))  # saved public data tables (<id>.csv + <id>.meta.json)
 EXAMPLES_PATH = ROOT / "site" / "examples.json" if _OWN else DATA_DIR / "examples.json"
 QUESTIONS_PATH = ROOT / "eval" / ("questions.json" if _OWN else f"questions_{REPO['id']}.json")
 EVAL_JSON_PATH = ROOT / "eval" / "results.json" if _OWN else DATA_DIR / "eval_results.json"

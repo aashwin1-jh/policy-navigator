@@ -73,3 +73,16 @@ def status_of(section_id: str, source_type: str = None, today: date = None) -> d
             return {"kind": "funding_closed", "label": f"Funding notice: the listed due date ({due}) has passed"}
         return {"kind": "funding_open", "label": f"Funding notice: applications due {due} as listed; confirm on Grants.gov"}
     return {"kind": "unknown", "label": "Status not recorded"}
+
+
+def data_row_label(row: dict) -> str:
+    """The label beside a value from a data table: 'preliminary report', 'updated report' or 'status not recorded',
+    read from the publisher's own flag, plus what a blank or non-numeric cell is. Never guessed."""
+    label = row["status"] if row["status"] not in ("preliminary", "updated") else f"{row['status']} report"
+    if row["status"] not in ("preliminary", "updated"):
+        label = "status not recorded"
+    if (row["value_text"] or "").strip() == "":
+        label += "; not reported"
+    elif row["value"] is None:
+        label += "; suppressed or not a number, shown as published"
+    return label

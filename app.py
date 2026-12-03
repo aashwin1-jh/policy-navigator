@@ -19,6 +19,8 @@ from src.ui_find import find_page
 
 st.set_page_config(page_title="Policy & Funding Navigator", page_icon="📜", layout="wide")
 PAGES = ["Find", "Chat", "Compare", "Digest", "Examples", "Evaluation", "About"]
+if config.REPO.get("datasets"):   # the Data page exists only for a repository that lists a public data table
+    PAGES.insert(PAGES.index("Compare"), "Data")
 GROUPS = ["Policy", "Funding", "Refusals", "Not found"]
 
 
@@ -125,6 +127,12 @@ def digest_page() -> None:
                 st.image(png, width=760)
 
 
+# ---- data: what states reported, from a saved public file (code only) ---------------------------------
+def data_page() -> None:
+    from src.ui_data import data_page as page  # no model, no API library
+    page()
+
+
 # ---- about -----------------------------------------------------------------------------------------
 def about_page() -> None:
     st.markdown("""**It restates what public health documents say. It never interprets.** Questions like "Does this apply to my
@@ -160,5 +168,5 @@ st.title("Policy & Funding Navigator")
 page = st.sidebar.radio("Page", PAGES, key="page")
 st.warning(config.DISCLAIMER)
 st.sidebar.caption(f"Repository: **{config.REPO['name']}** (`{config.REPO['id']}`). Switch with `NAV_REPO=<id>`.")
-_ = {"Find": find_page, "Chat": chat_page, "Compare": compare_page, "Digest": digest_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
+_ = {"Find": find_page, "Chat": chat_page, "Compare": compare_page, "Data": data_page, "Digest": digest_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
 live_sidebar()  # drawn AFTER the page so its request counter is never a click behind

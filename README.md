@@ -94,7 +94,7 @@ python -m src.split                         # builds data/index/sections.jsonl
 python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
 python -m src.summarize --all --dry-run     # how many documents still need a saved summary (spends nothing)
 python -m src.summarize --all               # create them (about $0.013 each; resumable, skips fresh ones)
-pytest                                      # 146 offline tests, no API calls
+pytest                                      # 204 offline tests, no API calls
 RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
 streamlit run app.py                        # the app (browse mode)
 ```
@@ -176,6 +176,33 @@ cp -r skills/topic-review ~/.claude/skills/        # then ask: "Use topic-review
 ```
 
 The connector is unit-tested and starts correctly over stdio (initialize and tool listing checked); I have **not yet run the skill end to end** in Claude Code, so the two commands above are untested. **Claude Science** supports custom skills and connectors, but its docs do not confirm that it can load an MCP server, so I have not claimed it works there and have not tried it. The skill is a prompt, not code: its checks are only as reliable as the model following them, so unlike the app it has no code verifier and has not been evaluated.
+
+## Data page (Medicaid and CHIP enrollment, `hhs_medicaid` repository only)
+
+A repository can list a public data table under `datasets:` in its YAML file. The `hhs_medicaid` repository lists one:
+
+- **Dataset:** [State Medicaid and CHIP Applications, Eligibility Determinations, and Enrollment Data](https://data.medicaid.gov/dataset/6165f45b-ca93-5bb5-9d06-db29c692a360), Centers for Medicare & Medicaid Services, updated monthly.
+- **Saved release:** `pi-dataset-november-2026-release.csv`, retrieved 2026-12-02 (publisher's last update 2026-11-30): 11,322 rows, 51 states including DC, months 2013-09 to 2026-08. The ingest checked the row count against the publisher's API (11,322 both).
+- **What the page does:** pick one of six measures, up to four states and a month range. It shows a line chart, the table with every cell as published, and statements built from fixed templates, each with its citation (dataset, filter, retrieval date, link). No model is used, so it needs no key and costs nothing.
+- **Caveats shown as labels:** each state reports a month twice, first a *preliminary* count and later an *updated* one, and both rows are in the file. The page says which one each number is, and by default uses the updated report where one exists. Publisher's footnotes (for example "Includes Retroactive Enrollments") are shown. A blank cell is shown as "not reported" and is never drawn as zero or filled in.
+- **What it refuses:** it reports what states reported. It does not say why a number changed, what will happen next, or what anyone should do; the "Ask about this data" box answers by code and gives a fixed refusal to those questions. A regulation can be shown beside the chart only when you pick the section, with the line "The tool does not say whether one affected the other." Differences between two months are labelled "calculated by this tool", never presented as published figures.
+
+```bash
+python -m src.ingest --repo hhs_medicaid          # the regulation text and CMS notices (free; needed for "show a regulation beside this")
+python -m src.ingest_data --repo hhs_medicaid     # the data file (or: --from-file <csv you downloaded>)
+NAV_REPO=hhs_medicaid streamlit run app.py        # the Data page appears for this repository only
+NAV_REPO=hhs_medicaid python -m eval.run_data_eval
+```
+
+**Data evaluation (draft, unreviewed):** 12 cases in `eval/data_cases_hhs_medicaid.json`, with expected values copied by code from cells of the saved file. Latest run: numeric fidelity 100% (8 cases), refusal accuracy 100% (4 cases). This is a weak check by design: the tool reads the same file, so it shows that no number is altered on the way to the page, not that the file is right.
+
+**Not built or not verified:**
+- The column names come from the CSV header. The publisher's data dictionary and API spell some of them differently (`preliminary_updated` vs `Preliminary or Updated`), so a future release that renames a column stops the ingest with the difference.
+- The file has no explicit "suppressed" marker in these six measures (only blanks). A non-numeric cell would be shown as published, but that path is tested only on a made-up fixture.
+- Community engagement (work requirement) metrics are not in this dataset and were not found on data.medicaid.gov on 2026-12-02, so they are not included.
+- The public Streamlit app runs the default repository, so it has no Data page. The `hhs_medicaid` index (24 MB) is not committed; run the ingest to get it. Its funding ingest currently fails on forecasted notices, so that repository has no funding notices.
+- The chart palette's color-blind check was not re-run here (the validator needs Node, which is not installed); the four colors are the first four slots of a palette documented as validated.
+- Chat does not know about the data. No router or chat change was made.
 
 ## Limitations
 
