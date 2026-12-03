@@ -37,6 +37,13 @@ def view_url(title: int, section: str, on: str) -> str:
     return f"https://www.ecfr.gov/on/{on}/title-{title}/section-{section}"
 
 
+def _body(resp) -> str:
+    """The response as text. The eCFR sends XML without naming its encoding, so `requests` would guess Latin-1 and
+    turn '§' into 'Â§'. The file is UTF-8, so decode the bytes as UTF-8."""
+    raw = getattr(resp, "content", None)
+    return raw.decode("utf-8") if isinstance(raw, bytes) else resp.text
+
+
 def fetch_section(title: int, section: str, on: str, get=None) -> dict:
     """{title, section, date, heading, text} for the section as it read on `on` (YYYY-MM-DD). Cached on disk."""
     path = _path(title, section, on)
@@ -53,7 +60,7 @@ def fetch_section(title: int, section: str, on: str, get=None) -> dict:
     if resp.status_code != 200:
         raise CompareError(f"The eCFR answered with status {resp.status_code} for {title} CFR {section} on {on}.")
     try:
-        _, sections = parse_part(resp.text)
+        _, sections = parse_part(_body(resp))
     except Exception as err:
         raise CompareError(f"Could not read the eCFR's answer for {title} CFR {section} on {on}.") from err
     match = next((s for s in sections if s["number"] == section), sections[0] if sections else None)
