@@ -23,7 +23,7 @@ st.set_page_config(page_title=TITLE, page_icon="📜", layout="wide")
 def pages() -> list:
     """Only the pages that have something to show here: nothing is listed that would open onto an 'off' or 'empty' note."""
     out = ["Find"]
-    if live_available(st.secrets):                 # Chat needs an API key and a password
+    if config.CHAT_ENABLED and live_available(st.secrets):   # Chat needs an API key and a password, and a repository that allows it
         out.append("Chat")
     if config.REPO.get("datasets"):                # a repository that lists a public data table
         out.append("Data")

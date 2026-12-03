@@ -38,7 +38,7 @@ def result_card(r: dict, tag: str, exact: bool = False) -> None:
         if live or get_cached(r["id"]):       # Summarize only where it can show something: a saved summary, or live features
             with c1:
                 summary_button(r["id"], tag, show=False)
-        if live:                              # "Ask about this" opens Chat, which exists only with live features
+        if live and config.CHAT_ENABLED:      # "Ask about this" opens Chat, so it exists only where Chat does
             with c2:
                 st.button("Ask about this", key=f"ask-{tag}-{r['id']}", on_click=ask_about, args=(r["id"],),
                           help="Chat, limited to this document", use_container_width=True)

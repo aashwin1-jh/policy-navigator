@@ -50,4 +50,5 @@ NOT_ADDRESSED = "These sources do not address this."
 # documents in the index, so the message cannot drift from the collection. (label, source id prefix or type)
 # They come from the active repository file.
 SCOPE_TOPICS = [(t["label"], t["key"]) for t in REPO["scope_topics"]]
+CHAT_ENABLED = bool(REPO["chat"])
 MIN_COVERAGE = float(REPO["retrieval"]["min_coverage"])

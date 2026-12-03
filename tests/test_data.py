@@ -387,6 +387,36 @@ def test_the_draft_data_cases_are_unreviewed_and_record_where_each_value_came_fr
     assert all("row_filter" in c for c in spec["cases"] if c["type"] in ("lookup", "missing"))
 
 
+# ---- the Medicaid repository has no Chat, even with live features -----------------------------------------------
+def test_only_the_medicaid_repository_switches_chat_off():
+    assert repository.load("hhs_medicaid")["chat"] is False
+    assert repository.load("hhs_public_health")["chat"] is True
+
+
+def test_with_chat_off_a_key_and_password_add_no_chat_page_or_ask_button(index, monkeypatch):
+    monkeypatch.setattr(config, "CHAT_ENABLED", False)
+    at = app(monkeypatch)
+    at.secrets["ANTHROPIC_API_KEY"] = "test-key-not-real"
+    at.secrets["APP_PASSWORD"] = "correct horse battery"
+    at.run()
+    assert "Chat" not in at.sidebar.radio(key="page").options
+    at.text_input(key="find_q").set_value("70.6").run()
+    labels = [b.label for b in at.button]
+    assert not at.exception and "Ask about this" not in labels and "Summarize" in labels   # Summarize stays
+
+
+def test_the_medicaid_app_with_a_key_and_password_still_has_no_chat():
+    code = ("from streamlit.testing.v1 import AppTest; import os\n"
+            "os.environ.pop('NAV_REPO', None)\n"
+            "at = AppTest.from_file('app_medicaid.py', default_timeout=240)\n"
+            "at.secrets['ANTHROPIC_API_KEY']='test-key-not-real'; at.secrets['APP_PASSWORD']='pw'\n"
+            "at.run()\n"
+            "at.text_input(key='find_q').set_value('435.916').run()\n"
+            "print('CHAT', 'Chat' in at.sidebar.radio(key='page').options, 'ASK', any(b.label == 'Ask about this' for b in at.button), 'EXC', len(at.exception))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=400, cwd=config.ROOT).stdout
+    assert "CHAT False ASK False EXC 0" in out, out[-600:]
+
+
 # ---- the Medicaid repository as deployed: nothing that does not work ---------------------------------------------
 def test_the_medicaid_repository_has_no_funding_anywhere():
     repo = repository.load("hhs_medicaid")

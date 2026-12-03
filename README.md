@@ -4,7 +4,7 @@ Ask a question about public health regulations or HHS funding notices and get ba
 
 > Unofficial demo using public documents. Not legal advice. A qualified person must interpret these documents.
 
-**Live demo: https://policy-navigator-medi.streamlit.app/** runs the Medicaid and CHIP repository (`app_medicaid.py`): Find, Data (state enrollment reported to CMS), Compare, Digest and About work for anyone, free and with no AI. Chat appears too and needs a password; it has not been evaluated on the Medicaid documents. The public health repository described first below (quarantine rules, CDC and HRSA notices, HHS funding notices) runs locally with `streamlit run app.py` and is not part of the live demo.
+**Live demo: https://policy-navigator-medi.streamlit.app/** runs the Medicaid and CHIP repository (`app_medicaid.py`): Find, Data (state enrollment reported to CMS), Compare, Digest and About work for anyone, free and with no AI. It has no Chat (switched off with `chat: false` in its repository file). If a key and password are set, a password-gated Summarize button also appears; it has not been evaluated on the Medicaid documents. The public health repository described first below (quarantine rules, CDC and HRSA notices, HHS funding notices) runs locally with `streamlit run app.py` and is not part of the live demo.
 
 ## Why it exists
 
@@ -165,7 +165,7 @@ APP_PASSWORD = "pick-a-long-random-phrase"
 
 Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file covers all 130 documents: **124 verified summaries and 6 withheld** (the verifier rejected them twice because the summary changed a modal word, e.g. `may` or `shall`, so they show the source text only). Of the verified ones, 13 ran longer than the 3 to 6 statement target and carry a warning, and 3 cover only the first sections of a very long document. A re-run (`python -m src.summarize --all`) skips anything saved and current, withheld ones included; retry those with `--force --only <id>`.
 
-**Deployment.** The live demo is deployed on Streamlit Community Cloud from branch `main` with main file `app_medicaid.py` and Python 3.11. Its Secrets hold an API key and `APP_PASSWORD`, so Chat is offered behind the password; leave Secrets empty for a browse-only deployment with no AI and no cost. Keep a low monthly spending cap in the Anthropic Console whenever a key is set.
+**Deployment.** The live demo is deployed on Streamlit Community Cloud from branch `main` with main file `app_medicaid.py` and Python 3.11. If its Secrets hold an API key and `APP_PASSWORD`, Summarize is offered behind the password (the Medicaid app never offers Chat); leave Secrets empty for a browse-only deployment with no AI and no cost. Keep a low monthly spending cap in the Anthropic Console whenever a key is set.
 
 ## Connector (MCP) and topic-review skill
 

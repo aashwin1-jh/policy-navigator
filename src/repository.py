@@ -47,6 +47,7 @@ def load(repo_id: str) -> dict:
             raise RepositoryError(f"{path.name}: dataset {ds.get('id', '?')!r} is missing: {', '.join(lacking)}")
     repo["id"] = repo_id
     repo.setdefault("default_paths", False)
+    repo.setdefault("chat", True)     # false: no Chat page and no "Ask about this", even with a key and password
     repo.setdefault("retrieval", {}).setdefault("min_coverage", 0.0)
     return repo
 
