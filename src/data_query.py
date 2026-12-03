@@ -229,5 +229,5 @@ def ask(text: str, dataset_id: str) -> dict:
             hint.append("measure: " + found_measures[0])
         return {"kind": "lookup", "message": "The controls above answer this: choose the measure, the states and the months"
                 + (f" ({'; '.join(hint)})" if hint else "") + ". The table and statements then show the reported values."}
-    return {"kind": "unknown", "message": "This box only points to the controls above or declines. Choose a measure, states and months "
+    return {"kind": "unknown", "message": "This box does not answer questions. Choose a measure, states and months "
             "to see what was reported; for questions about the rules, use Find."}

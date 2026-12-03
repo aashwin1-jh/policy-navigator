@@ -441,3 +441,25 @@ def test_the_medicaid_app_lists_only_pages_that_have_something_to_show():
     if not (config.ROOT / "data" / "repos" / "hhs_medicaid" / "index" / "sections.jsonl").exists():
         pytest.skip("the hhs_medicaid index is not present")
     assert "PAGES ['Find', 'Data', 'Compare', 'Digest', 'About'] BAD [] ANTHROPIC False" in out, out[-600:]
+
+
+# ---- the product says only what it does --------------------------------------------------------------------------
+def test_the_medicaid_product_shows_no_developer_text_and_its_about_page_matches_the_data():
+    code = ("from streamlit.testing.v1 import AppTest; import os\n"
+            "os.environ.pop('NAV_REPO', None)\n"
+            "at = AppTest.from_file('app_medicaid.py', default_timeout=240); at.run()\n"
+            "seen = []\n"
+            "for p in list(at.sidebar.radio(key='page').options):\n"
+            "    at.sidebar.radio(key='page').set_value(p).run()\n"
+            "    if p == 'Digest': next(b for b in at.button if b.label == 'Show charts').click().run()\n"
+            "    for kind in ('markdown', 'caption', 'warning', 'info'): seen += [str(e.value) for e in at.get(kind)]\n"
+            "text = ' '.join(seen)\n"
+            "bad = [w for w in ('NAV_REPO', 'hhs_medicaid', 'Browse mode', 'repository', 'Unofficial', 'python -m', 'Chat', 'Summarize') if w in text]\n"
+            "print('BAD', bad, 'DISCLAIMER', 'Not an official CMS or HHS product' in text)\n"
+            "from src.ui_about import facts; f = facts()\n"
+            "print('FACTS', f['sections'], f['notices'], f['notices_on_topic'], f['as_of'], f['datasets'][0][1]['rows'])\n"
+            "readme = open('README.md').read()\n"
+            "print('README', all(str(x) in readme for x in (f['sections'], f['as_of'], f['first_notice'], f['last_notice'], f\"{f['datasets'][0][1]['rows']:,}\", f\"only {f['notices_on_topic']} of the {f['notices']}\")))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=400, cwd=config.ROOT,
+                         env={**__import__("os").environ, "NAV_REPO": "hhs_medicaid"}).stdout
+    assert "BAD [] DISCLAIMER True" in out and "README True" in out, out[-900:]

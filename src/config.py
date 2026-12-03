@@ -40,8 +40,9 @@ EVAL_JSON_PATH = ROOT / "eval" / "results.json" if _OWN else DATA_DIR / "eval_re
 EVAL_MD_PATH = ROOT / "eval" / "results.md" if _OWN else DATA_DIR / "eval_results.md"
 STATIC_PAGE_PATH = ROOT / "docs" / "index.html"
 
-DISCLAIMER = ("Unofficial demo using public documents. Not legal advice. "
-              "A qualified person must interpret these documents.")
+DISCLAIMER = REPO.get("disclaimer") or ("Unofficial demo using public documents. Not legal advice. "
+                                        "A qualified person must interpret these documents.")
+EXAMPLE_SECTION = str(REPO.get("example_section") or "70.6")
 STATIC_DISCLAIMER = ("Demo with pre-generated answers from public documents. Unofficial. "
                      "Not legal advice. A qualified person must interpret these documents.")
 NOT_ADDRESSED = "These sources do not address this."
