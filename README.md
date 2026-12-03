@@ -4,6 +4,8 @@ Ask a question about public health regulations or HHS funding notices and get ba
 
 > Unofficial demo using public documents. Not legal advice. A qualified person must interpret these documents.
 
+**Live demo: https://policy-navigator-medi.streamlit.app/** runs the Medicaid and CHIP repository (`app_medicaid.py`): Find, Data (state enrollment reported to CMS), Compare, Digest and About work for anyone, free and with no AI. Chat appears too and needs a password; it has not been evaluated on the Medicaid documents. The public health repository described first below (quarantine rules, CDC and HRSA notices, HHS funding notices) runs locally with `streamlit run app.py` and is not part of the live demo.
+
 ## Why it exists
 
 Public health policy lives in long, dense documents: Federal Register notices, regulations in the CFR, and funding announcements. People need to find and understand what a document says, fast. But legal or compliance interpretation by an AI is exactly what a careful public-sector customer will not accept. So the restraint is the feature: *"Does this apply to my clinic?"* gets a refusal that still shows the relevant passages and says a qualified person must decide.
@@ -12,7 +14,7 @@ Public health policy lives in long, dense documents: Federal Register notices, r
 
 | | What it does | Needs the API? |
 |---|---|---|
-| **Find** | Keyword search over every document (eCFR sections, Federal Register notices, funding notices). Type a topic or a section number like `70.6`; filter by collection and type; read the full text in place | No: free, works on the public app |
+| **Find** | Keyword search over every document (eCFR sections, Federal Register notices, funding notices). Type a topic or a section number like `70.6`; filter by collection and type; read the full text in place | No: free |
 | **Summarize** | A button on every document: a short cited summary of what it says (3 to 6 statements; funding notices give eligibility, award, deadline and required documents), checked by the same verifier. Saved summaries show instantly | Only to create a new one |
 | **Chat** | A conversation with follow-ups ("and what about members of the military?"), optionally limited to one document. Every answer is cited; interpretive questions are refused; anything outside the covered topics gets a fixed "outside what I can do" note that lists them | Yes: key + password, 5 requests per session |
 | **Examples** | Real pre-generated answers, including refusals and a not-found | No |
@@ -163,7 +165,7 @@ APP_PASSWORD = "pick-a-long-random-phrase"
 
 Saved summaries live in `data/summaries.json` and carry a hash of the document text they were written from, so after a re-ingest a summary whose text changed is treated as stale and never shown as current. Right now the file covers all 130 documents: **124 verified summaries and 6 withheld** (the verifier rejected them twice because the summary changed a modal word, e.g. `may` or `shall`, so they show the source text only). Of the verified ones, 13 ran longer than the 3 to 6 statement target and carry a warning, and 3 cover only the first sections of a very long document. A re-run (`python -m src.summarize --all`) skips anything saved and current, withheld ones included; retry those with `--force --only <id>`.
 
-Deploying on Streamlit Community Cloud (share.streamlit.io, branch `main`, file `app.py`): do **not** add the key in the app's Secrets settings, so the public app has no live features.
+**Deployment.** The live demo is deployed on Streamlit Community Cloud from branch `main` with main file `app_medicaid.py` and Python 3.11. Its Secrets hold an API key and `APP_PASSWORD`, so Chat is offered behind the password; leave Secrets empty for a browse-only deployment with no AI and no cost. Keep a low monthly spending cap in the Anthropic Console whenever a key is set.
 
 ## Connector (MCP) and topic-review skill
 
@@ -190,7 +192,7 @@ A repository can list a public data table under `datasets:` in its YAML file. Th
 ```bash
 python -m src.ingest --repo hhs_medicaid          # the regulation text and CMS notices (free; needed for "show a regulation beside this")
 python -m src.ingest_data --repo hhs_medicaid     # the data file (or: --from-file <csv you downloaded>)
-streamlit run app_medicaid.py                     # the same app on the hhs_medicaid repository (deploy this file for a second public app)
+streamlit run app_medicaid.py                     # the same app on the hhs_medicaid repository (this is the file the live demo runs)
 NAV_REPO=hhs_medicaid python -m eval.run_data_eval
 ```
 
