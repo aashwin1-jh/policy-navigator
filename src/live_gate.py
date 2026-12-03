@@ -6,6 +6,8 @@ and an APP_PASSWORD exist in the environment or st.secrets. The key is never dis
 import hmac
 import os
 
+from src import config
+
 MAX_LIVE_QUESTIONS = 5
 
 
@@ -19,8 +21,8 @@ def lookup(name: str, secrets) -> str:
 
 
 def live_available(secrets) -> bool:
-    """Live mode needs a key and a configured password."""
-    return bool(lookup("ANTHROPIC_API_KEY", secrets)) and bool(lookup("APP_PASSWORD", secrets))
+    """Live mode needs a repository that allows it, a key and a configured password."""
+    return config.LIVE_ENABLED and bool(lookup("ANTHROPIC_API_KEY", secrets)) and bool(lookup("APP_PASSWORD", secrets))
 
 
 def password_ok(entered: str, secrets) -> bool:
