@@ -24,8 +24,8 @@ from src.textutil import html_to_text
 SEARCH = "https://api.grants.gov/v1/api/search2"
 FETCH = "https://api.grants.gov/v1/api/fetchOpportunity"
 DETAIL_URL = "https://www.grants.gov/search-results-detail/{}"
-_GR = config.REPO["grants"]                       # agency, keywords and statuses come from the repository file
-KEYWORDS = list(_GR["keywords"])
+_GR = config.REPO.get("grants") or {}                       # agency, keywords and statuses come from the repository file
+KEYWORDS = list(_GR.get("keywords") or [])
 AGENCY_PREFIX = str(_GR.get("agency_prefix") or "HHS")
 STATUSES = "|".join(_GR.get("statuses") or ["posted"])   # Grants.gov takes posted|forecasted|closed|archived
 OUT_DIR = config.RAW_DIR / "funding"

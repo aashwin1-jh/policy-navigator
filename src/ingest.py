@@ -25,8 +25,9 @@ def main() -> None:
     steps = [
         ("ecfr", lambda: ingest_ecfr.fetch(ingest_ecfr.DEFAULT_PARTS)),
         ("fr", lambda: ingest_fr.fetch(ingest_fr.DEFAULT_LIMIT, ingest_fr.DEFAULT_AGENCIES, ingest_fr.DEFAULT_TYPES, ingest_fr.DEFAULT_SINCE)),
-        ("funding", lambda: ingest_funding.fetch_grants_gov(int(repo["grants"]["count"]))),
     ]
+    if repo.get("grants"):   # funding notices are optional: a repository without a grants block has none
+        steps.append(("funding", lambda: ingest_funding.fetch_grants_gov(int(repo["grants"]["count"]))))
     for name, run in steps:
         if name in args.skip:
             continue

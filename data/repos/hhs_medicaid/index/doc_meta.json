@@ -1,0 +1,302 @@
+{
+ "ecfr-42-430": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-431": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-435": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-438": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-440": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "ecfr-42-457": {
+  "as_of": "2026-12-01",
+  "date": "2026-12-01",
+  "source_type": "ecfr"
+ },
+ "fr-2026-22297": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2026-11-16",
+  "date": "2026-11-02",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22326": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-04",
+  "date": "2026-11-02",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22370": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-04",
+  "date": "2026-11-03",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22381": {
+  "action": "Final rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-03",
+  "doc_type": "Rule",
+  "effective_on": "2027-01-04",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22494": {
+  "action": "Notice, correction.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-04",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22611": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2026-12-07",
+  "date": "2026-11-05",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22612": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-04",
+  "date": "2026-11-05",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22739": {
+  "action": "Final rule with comment period.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-04",
+  "date": "2026-11-06",
+  "doc_type": "Rule",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22743": {
+  "action": "Final rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Rule",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22750": {
+  "action": "Final rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Rule",
+  "effective_on": "2026-01-04",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22792": {
+  "action": "Final rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Rule",
+  "effective_on": "2026-12-05",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22794": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-08",
+  "date": "2026-11-09",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22807": {
+  "action": "Proposed rule; correction.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-09",
+  "doc_type": "Proposed Rule",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-22812": {
+  "action": "Proposed rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-11",
+  "date": "2026-11-10",
+  "doc_type": "Proposed Rule",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23037": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-11",
+  "date": "2026-11-12",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23119": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2026-12-14",
+  "date": "2026-11-13",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23146": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2026-12-14",
+  "date": "2026-11-13",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23189": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-12",
+  "date": "2026-11-13",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23241": {
+  "action": "Notice of extension and modification of a temporary moratorium.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "2026-11-12",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23242": {
+  "action": "Notice of extension and modification of a temporary moratorium.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-16",
+  "doc_type": "Notice",
+  "effective_on": "2026-11-12",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23461": {
+  "action": "Proposed rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-19",
+  "date": "2026-11-19",
+  "doc_type": "Proposed Rule",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23540": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-19",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23601": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-19",
+  "doc_type": "Notice",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23603": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-19",
+  "doc_type": "Notice",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23604": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-19",
+  "doc_type": "Notice",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23628": {
+  "action": "Notice, correction.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-20",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-23960": {
+  "action": "Proposed rule.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-19",
+  "date": "2026-11-25",
+  "doc_type": "Proposed Rule",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-24000": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "",
+  "date": "2026-11-25",
+  "doc_type": "Notice",
+  "effective_on": "2027-01-01",
+  "source_type": "federal_register"
+ },
+ "fr-2026-24024": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2026-12-28",
+  "date": "2026-11-27",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ },
+ "fr-2026-24026": {
+  "action": "Notice.",
+  "agency": "centers-for-medicare-medicaid-services",
+  "comments_close_on": "2027-01-25",
+  "date": "2026-11-27",
+  "doc_type": "Notice",
+  "effective_on": "",
+  "source_type": "federal_register"
+ }
+}

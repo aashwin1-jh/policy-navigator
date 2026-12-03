@@ -207,7 +207,7 @@ def test_the_digest_is_built_from_saved_files_and_every_statement_keeps_its_sour
 def test_the_digest_module_imports_no_api_library():
     import subprocess
     import sys
-    out = subprocess.run([sys.executable, "-c", "import sys; import src.digest, src.compare, src.status, src.pinpoint; print('anthropic' in sys.modules)"],
+    out = subprocess.run([sys.executable, "-c", "import sys; import src.digest, src.compare, src.status, src.pinpoint, src.data_query, src.data_chart, src.ingest_data, src.ui_data; print('anthropic' in sys.modules)"],
                          capture_output=True, text=True, cwd=config.ROOT).stdout
     assert out.strip() == "False"
 

@@ -2,13 +2,17 @@
 button and an 'Ask about this' button on each result."""
 import streamlit as st
 
-from src import find
+from src import config, find
+from src.live_gate import live_available
 from src.render import md
+from src.summary_store import get_cached
 from src.ui import summary_button, summary_view
 
-EXAMPLE_SEARCHES = ["quarantine", "confidentiality of records", "award ceiling", "70.6", "airline report illness", "eligibility"]
+DEFAULT_SEARCHES = ["quarantine", "confidentiality of records", "award ceiling", "70.6", "airline report illness", "eligibility"]
+EXAMPLE_SEARCHES = config.REPO.get("example_searches") or DEFAULT_SEARCHES      # a repository can list its own
 COLLECTIONS = {"All documents": None, "Policy (regulations and notices)": "policy", "Funding notices": "funding"}
 TYPES = {"eCFR sections": "ecfr", "Federal Register notices": "federal_register", "Funding notices": "funding_notice"}
+TYPE_NAMES = {"eCFR section": "eCFR sections", "Federal Register notice": "Federal Register notices", "Funding notice": "Funding notices"}
 PAGE_SIZE = 8
 
 
@@ -29,12 +33,15 @@ def result_card(r: dict, tag: str, exact: bool = False) -> None:
         st.caption(meta + ("" if exact else f" · best match: {md(r['match_heading'][:70])}"))
         if not exact:
             st.markdown(md(r["snippet"]))
+        live = live_available(st.secrets)
         c1, c2, _ = st.columns([1.5, 1.7, 1.5])
-        with c1:
-            summary_button(r["id"], tag, show=False)
-        with c2:
-            st.button("Ask about this", key=f"ask-{tag}-{r['id']}", on_click=ask_about, args=(r["id"],),
-                      help="Chat, limited to this document (needs live features)", use_container_width=True)
+        if live or get_cached(r["id"]):       # Summarize only where it can show something: a saved summary, or live features
+            with c1:
+                summary_button(r["id"], tag, show=False)
+        if live:                              # "Ask about this" opens Chat, which exists only with live features
+            with c2:
+                st.button("Ask about this", key=f"ask-{tag}-{r['id']}", on_click=ask_about, args=(r["id"],),
+                          help="Chat, limited to this document", use_container_width=True)
         summary_view(r["id"])  # full card width, not inside the narrow button column
         with st.expander("Read the full text"):
             st.text(find.unit_text(r["id"]))
@@ -42,13 +49,17 @@ def result_card(r: dict, tag: str, exact: bool = False) -> None:
 
 def find_page() -> None:
     s = find.stats()
-    plural = {"eCFR section": "eCFR sections", "Federal Register notice": "Federal Register notices", "Funding notice": "Funding notices"}
-    st.caption(f"{s['documents']} documents ({', '.join(f'{n} {plural[k]}' for k, n in s['by_type'].items())}), {s['sections']} sections. "
+    st.caption(f"{s['documents']} documents ({', '.join(f'{n} {TYPE_NAMES[k]}' for k, n in s['by_type'].items())}), {s['sections']} sections. "
                "Search is free and uses no AI.")
-    query = st.text_input("Search the documents", key="find_q", placeholder="e.g. quarantine, award ceiling, 70.6, tuberculosis")
-    c1, c2, c3 = st.columns([2, 3, 1.5])
-    collection = COLLECTIONS[c1.selectbox("Collection", list(COLLECTIONS))]
-    picked = c2.multiselect("Document type", list(TYPES))
+    query = st.text_input("Search the documents", key="find_q", placeholder="e.g. " + ", ".join(EXAMPLE_SEARCHES[:4]))
+    held = [name for name in TYPES if name in {TYPE_NAMES[k] for k in s["by_type"]}]      # only the document types this repository holds
+    if "Funding notices" in held:
+        c1, c2, c3 = st.columns([2, 3, 1.5])
+        collection = COLLECTIONS[c1.selectbox("Collection", list(COLLECTIONS))]
+    else:                                     # one collection only: no collection filter to show
+        c2, c3 = st.columns([3, 1.5])
+        collection = None
+    picked = c2.multiselect("Document type", held)
     newest = c3.selectbox("Sort by", ["Best match", "Newest"]) == "Newest"
     if not query.strip():
         st.write("Try a search:")
