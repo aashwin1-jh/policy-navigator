@@ -94,7 +94,7 @@ python -m src.split                         # builds data/index/sections.jsonl
 python -m src.app "What does 42 CFR 70.6 say about detaining people with quarantinable diseases?"
 python -m src.summarize --all --dry-run     # how many documents still need a saved summary (spends nothing)
 python -m src.summarize --all               # create them (about $0.013 each; resumable, skips fresh ones)
-pytest                                      # 204 offline tests, no API calls
+pytest                                      # 210 offline tests, no API calls
 RUN_LIVE=1 pytest -k live                   # the router accuracy test (spends a few cents)
 streamlit run app.py                        # the app (browse mode)
 ```
@@ -154,7 +154,7 @@ python -m src.build_site          # rebuilds site/examples.json and docs/index.h
 ## Demo
 
 - **Static page:** `docs/index.html` (one file, no external libraries, readable on mobile) with 10 pre-generated examples. Enable GitHub Pages from the `/docs` folder.
-- **Streamlit app (`app.py`):** pages **Find**, **Chat**, **Compare**, **Digest**, **Examples**, **Evaluation** and **About**. The *public* parts (Find, saved summaries, Examples) read saved files only: no API key, no cost, and they import no API library (a test checks that in a fresh process). The *live* parts (Chat, and summaries for documents without a saved one) are off unless an API key **and** `APP_PASSWORD` are configured; they then need the password, allow 5 model requests per session (a chat question or a new summary each counts as one), and audit-log every request. For local live features, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
+- **Streamlit app (`app.py`):** pages **Find**, **Compare**, **Digest**, **Examples**, **Evaluation** and **About**, plus **Chat** when live features are configured and **Data** for a repository with a data table. The app lists only what works where it runs: a page with nothing to show is left out, the Summarize button appears only on documents with a saved summary (or with live features), and "Ask about this" only with live features. The Digest page shows charts; the PowerPoint and PDF are made from the command line (`python -m src.digest`), not downloaded from the app. The *public* parts (Find, saved summaries, Examples) read saved files only: no API key, no cost, and they import no API library (a test checks that in a fresh process). The *live* parts (Chat, and summaries for documents without a saved one) are off unless an API key **and** `APP_PASSWORD` are configured; they then need the password, allow 5 model requests per session (a chat question or a new summary each counts as one), and audit-log every request. For local live features, create `.streamlit/secrets.toml` (git-ignored; **never commit it**):
 
 ```toml
 ANTHROPIC_API_KEY = "your-key-here"
@@ -190,7 +190,7 @@ A repository can list a public data table under `datasets:` in its YAML file. Th
 ```bash
 python -m src.ingest --repo hhs_medicaid          # the regulation text and CMS notices (free; needed for "show a regulation beside this")
 python -m src.ingest_data --repo hhs_medicaid     # the data file (or: --from-file <csv you downloaded>)
-NAV_REPO=hhs_medicaid streamlit run app.py        # the Data page appears for this repository only
+streamlit run app_medicaid.py                     # the same app on the hhs_medicaid repository (deploy this file for a second public app)
 NAV_REPO=hhs_medicaid python -m eval.run_data_eval
 ```
 
@@ -200,8 +200,8 @@ NAV_REPO=hhs_medicaid python -m eval.run_data_eval
 - The column names come from the CSV header. The publisher's data dictionary and API spell some of them differently (`preliminary_updated` vs `Preliminary or Updated`), so a future release that renames a column stops the ingest with the difference.
 - The file has no explicit "suppressed" marker in these six measures (only blanks). A non-numeric cell would be shown as published, but that path is tested only on a made-up fixture.
 - Community engagement (work requirement) metrics are not in this dataset and were not found on data.medicaid.gov on 2026-12-02, so they are not included.
-- The public Streamlit app runs the default repository, so it has no Data page. The `hhs_medicaid` index (24 MB) is not committed; run the ingest to get it. Its funding ingest currently fails on forecasted notices, so that repository has no funding notices.
-- The chart palette's color-blind check was not re-run here (the validator needs Node, which is not installed); the four colors are the first four slots of a palette documented as validated.
+- This repository has no funding notices (its `grants` block was removed; funding is optional per repository). Many of its 30 CMS notices are about Medicare, because the feed covers all of CMS.
+- The chart's four colours pass the palette validator (lightness, chroma, colour-blind separation). It warns that the green and yellow have low contrast against the page, which is why each line has a direct label and the page has a table.
 - Chat does not know about the data. No router or chat change was made.
 
 ## Limitations

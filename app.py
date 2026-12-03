@@ -13,14 +13,29 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from src import config
+from src.live_gate import live_available
 from src.ui import live_sidebar, show_response
 from src.ui_chat import chat_page
 from src.ui_find import find_page
 
-st.set_page_config(page_title="Policy & Funding Navigator", page_icon="📜", layout="wide")
-PAGES = ["Find", "Chat", "Compare", "Digest", "Examples", "Evaluation", "About"]
-if config.REPO.get("datasets"):   # the Data page exists only for a repository that lists a public data table
-    PAGES.insert(PAGES.index("Compare"), "Data")
+TITLE = config.REPO.get("app_title") or "Policy & Funding Navigator"   # a repository can name its own app
+st.set_page_config(page_title=TITLE, page_icon="📜", layout="wide")
+def pages() -> list:
+    """Only the pages that have something to show here: nothing is listed that would open onto an 'off' or 'empty' note."""
+    out = ["Find"]
+    if live_available(st.secrets):                 # Chat needs an API key and a password
+        out.append("Chat")
+    if config.REPO.get("datasets"):                # a repository that lists a public data table
+        out.append("Data")
+    out += ["Compare", "Digest"]
+    if config.EXAMPLES_PATH.exists():              # saved example answers
+        out.append("Examples")
+    if config.EVAL_JSON_PATH.exists():             # a saved evaluation run
+        out.append("Evaluation")
+    return out + ["About"]
+
+
+PAGES = pages()
 GROUPS = ["Policy", "Funding", "Refusals", "Not found"]
 
 
@@ -105,26 +120,26 @@ def compare_page() -> None:
 # ---- digest: PowerPoint and PDF from saved files only ------------------------------------------------
 def digest_page() -> None:
     from src import digest  # no model, no API library
-    st.caption("A PowerPoint deck and a PDF of what this repository holds: newest Federal Register documents with their saved, "
-               "verified summaries and source text, funding notice award ceilings and due dates, and any saved what-changed "
-               "comparisons. Built from saved files only: free, no AI call. Every slide and page carries the as-of date and the disclaimer.")
+    st.caption("Charts of what this repository holds, built from saved files only: free, no AI call.")
     if st.button("Build the digest"):
         with st.spinner("Building..."):
-            data = digest.collect()
-            st.session_state["digest_files"] = (digest.to_pptx(data), digest.to_pdf(data), data)
-    files = st.session_state.get("digest_files")
-    if files:
-        pptx, pdf, data = files
-        st.write(f"{data['documents']} documents · {len(data['federal_register'])} newest notices · "
-                 f"{len(data['funding'])} funding notices · {len(data['changes'])} comparisons")
-        c1, c2 = st.columns(2)
-        c1.download_button("Download PowerPoint (.pptx)", pptx, file_name=f"{config.REPO['id']}_digest.pptx",
-                           mime="application/vnd.openxmlformats-officedocument.presentationml.presentation", use_container_width=True)
-        c2.download_button("Download PDF", pdf, file_name=f"{config.REPO['id']}_digest.pdf", mime="application/pdf", use_container_width=True)
+            st.session_state["digest_data"] = digest.collect()
+    data = st.session_state.get("digest_data")
+    if data:
+        parts = [f"{data['documents']} documents", f"{len(data['federal_register'])} newest notices"]
+        if data["funding"]:
+            parts.append(f"{len(data['funding'])} funding notices")
+        if data["changes"]:
+            parts.append(f"{len(data['changes'])} comparisons")
+        st.write(" · ".join(parts))
         st.image(digest.chart_types(data), width=560)
         for png in (digest.chart_ceilings(data), digest.chart_deadlines(data)):
             if png:
                 st.image(png, width=760)
+        from src import data_chart
+        for result in data.get("data", []):
+            st.image(data_chart.line_chart(result), width=760)
+        st.caption(data["footer"])
 
 
 # ---- data: what states reported, from a saved public file (code only) ---------------------------------
@@ -135,38 +150,41 @@ def data_page() -> None:
 
 # ---- about -----------------------------------------------------------------------------------------
 def about_page() -> None:
-    st.markdown("""**It restates what public health documents say. It never interprets.** Questions like "Does this apply to my
-clinic?" get a refusal that shows the relevant passages and says a qualified person must decide.
-
-| Feature | What it does | Needs the API? |
-|---|---|---|
-| **Find** | Keyword search over every document, exact section jump (`70.6`), read the full text | No (free, public) |
-| **Summarize** | A short cited summary of one document, checked by the verifier. Saved ahead of time | Only to create a new one |
-| **Chat** | Ask questions and follow-ups, optionally about one document; every answer is cited | Yes (password, 5 requests per session) |
-| **Examples** | Real pre-generated answers, including refusals | No |
-
-| Layer | What it does |
+    rows = {"Find": "Keyword search over every document, exact section jump, read the full text. Free, no AI",
+            "Chat": "Ask questions and follow-ups, optionally about one document; every answer is cited. Needs the password, 5 requests per session",
+            "Data": "What states reported in a public data table: chart, table and cited statements. Free, no AI",
+            "Compare": "Two dated versions of one regulation section, compared by code. Free, no AI",
+            "Digest": "Charts of what this repository holds, from saved files. Free, no AI",
+            "Examples": "Real pre-generated answers, including refusals",
+            "Evaluation": "The saved evaluation run"}
+    table = "\n".join(f"| **{p}** | {rows[p]} |" for p in PAGES if p in rows)
+    st.markdown("**It restates what public documents say. It never interprets.** Questions like \"Does this apply to us?\" are "
+                "declined, and a qualified person must decide.\n\n| Page | What it does |\n|---|---|\n" + table)
+    if "Chat" in PAGES or "Examples" in PAGES:
+        st.markdown("""| Layer | What it does |
 |---|---|
 | 1. Only the retrieved text | The answering model sees only the passages found by search (or the one document you chose), never its own memory of the law |
 | 2. Cite everything | Claude's Citations feature attaches the exact source text to each statement; uncited statements are dropped |
 | 3. Check, then refuse | A verifier checks numbers, dates and must/may/shall against the source; a router sends interpretive and out-of-scope questions to safe fallbacks |""")
     mmd = config.ROOT / "docs" / "flowchart.mmd"
-    if mmd.exists():
+    if mmd.exists() and config.REPO["default_paths"]:   # the flowchart and the two documents describe the original repository
         code = mmd.read_text()
         components.html(f"""<pre class="mermaid">{code}</pre><script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs';
 mermaid.initialize({{startOnLoad: true}});</script>""", height=760, scrolling=True)
     for name in ("GOVERNANCE.md", "REFERENCE_DESIGN.md"):
         path = config.ROOT / "docs" / name
-        if path.exists():
+        if path.exists() and config.REPO["default_paths"]:
             with st.expander(name):
                 st.markdown(path.read_text())
 
 
 # ---- router ----------------------------------------------------------------------------------------
-st.title("Policy & Funding Navigator")
+st.title(TITLE)
 page = st.sidebar.radio("Page", PAGES, key="page")
 st.warning(config.DISCLAIMER)
 st.sidebar.caption(f"Repository: **{config.REPO['name']}** (`{config.REPO['id']}`). Switch with `NAV_REPO=<id>`.")
+if page not in PAGES:   # a page that is not offered here (for example Chat without live features)
+    page = "Find"
 _ = {"Find": find_page, "Chat": chat_page, "Compare": compare_page, "Data": data_page, "Digest": digest_page, "Examples": examples_page, "Evaluation": evaluation_page, "About": about_page}[page]()  # assigned so Streamlit does not print None
 live_sidebar()  # drawn AFTER the page so its request counter is never a click behind

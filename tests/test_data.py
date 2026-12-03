@@ -265,7 +265,7 @@ def test_the_default_repository_has_no_data_page_and_its_router_prompt_is_unchan
     repo = repository.load("hhs_public_health")
     assert repo["datasets"] == [] and not any(k.startswith("dataset:") for k in (t["key"] for t in repo["scope_topics"]))
     at = app(monkeypatch).run()
-    assert list(at.sidebar.radio(key="page").options) == ["Find", "Chat", "Compare", "Digest", "Examples", "Evaluation", "About"]
+    assert list(at.sidebar.radio(key="page").options) == ["Find", "Compare", "Digest", "Examples", "Evaluation", "About"]
     prompt = build_prompt(repo)
     assert "Medicaid" not in prompt and "enrollment" not in prompt.lower()
     assert prompt.startswith("You route questions for a tool that restates what U.S. public health documents SAY:")
@@ -385,3 +385,29 @@ def test_the_draft_data_cases_are_unreviewed_and_record_where_each_value_came_fr
     kinds = [c["type"] for c in spec["cases"]]
     assert (kinds.count("lookup"), kinds.count("comparison"), kinds.count("missing"), kinds.count("refusal")) == (5, 2, 1, 4)
     assert all("row_filter" in c for c in spec["cases"] if c["type"] in ("lookup", "missing"))
+
+
+# ---- the Medicaid repository as deployed: nothing that does not work ---------------------------------------------
+def test_the_medicaid_repository_has_no_funding_anywhere():
+    repo = repository.load("hhs_medicaid")
+    assert "grants" not in repo and "funding_notice" not in [t["key"] for t in repo["scope_topics"]]
+    assert "funding" not in repo["router"]["documents"].lower() and "funding" not in repo["router"]["topics"].lower()
+    assert repository.load("hhs_public_health")["grants"]["count"] == 20
+
+
+def test_the_medicaid_app_lists_only_pages_that_have_something_to_show():
+    """Runs app_medicaid.py in a fresh process (the repository is chosen at import time)."""
+    code = ("from streamlit.testing.v1 import AppTest; import os, sys\n"
+            "for k in ('ANTHROPIC_API_KEY','APP_PASSWORD','NAV_REPO'): os.environ.pop(k, None)\n"
+            "at = AppTest.from_file('app_medicaid.py', default_timeout=240)\n"
+            "at.secrets['ANTHROPIC_API_KEY']=''; at.secrets['APP_PASSWORD']=''\n"
+            "at.run()\n"
+            "pages = list(at.sidebar.radio(key='page').options); bad = []\n"
+            "for p in pages:\n"
+            "    at.sidebar.radio(key='page').set_value(p).run()\n"
+            "    bad += [p for _ in at.exception] + [p for i in at.info if 'No examples' in i.value or 'No evaluation' in i.value or 'not been downloaded' in i.value]\n"
+            "print('PAGES', pages, 'BAD', bad, 'ANTHROPIC', 'anthropic' in sys.modules)")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=400, cwd=config.ROOT).stdout
+    if not (config.ROOT / "data" / "repos" / "hhs_medicaid" / "index" / "sections.jsonl").exists():
+        pytest.skip("the hhs_medicaid index is not present")
+    assert "PAGES ['Find', 'Data', 'Compare', 'Digest', 'About'] BAD [] ANTHROPIC False" in out, out[-600:]

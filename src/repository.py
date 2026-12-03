@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 REPO_DIR = ROOT / "repositories"
 DEFAULT_REPO = "hhs_public_health"
-REQUIRED = ("name", "ecfr", "federal_register", "grants", "scope_topics", "router")
+REQUIRED = ("name", "ecfr", "federal_register", "scope_topics", "router")   # "grants" (funding notices) is optional
 
 
 class RepositoryError(ValueError):

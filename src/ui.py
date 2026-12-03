@@ -62,8 +62,7 @@ def prepare_live() -> None:
 def live_sidebar() -> None:
     """Sidebar status and the password box. Live features stay off unless a key AND a password exist."""
     if not live_available(st.secrets):
-        st.sidebar.caption("Live features (chat, and summaries for documents without a saved one) are off here: "
-                           "no API key and password are configured. Search, saved summaries and examples work.")
+        st.sidebar.caption("Browse mode: everything here is free and no AI is called.")
         return
     st.sidebar.markdown("**Live features**")
     if st.session_state.get("authed"):

@@ -1,5 +1,5 @@
-# Demo scenario: a nonprofit tracking Medicaid eligibility rules and related HHS funding notices.
-# NOT YET INGESTED. Run on a machine with internet:  NAV_REPO=hhs_medicaid python -m src.ingest
+# Demo scenario: a nonprofit tracking Medicaid eligibility rules and what states report. No funding notices in this repository.
+# Ingest (free, needs internet):  python -m src.ingest --repo hhs_medicaid  and  python -m src.ingest_data --repo hhs_medicaid
 # Agency names below must match federalregister.gov/api/v1/agencies; the ingest stops with an error if one returns nothing.
 name: HHS Medicaid and CHIP (eligibility, managed care, CMS rules)
 ecfr:
@@ -11,12 +11,8 @@ federal_register:
   types: [RULE, PRORULE, NOTICE]
   since: "2025-07-01"
   limit: 30
-grants:
-  agency_prefix: HHS
-  count: 10
-  statuses: [posted, forecasted]
-  keywords: [Medicaid, health coverage, enrollment assistance, navigator, community health, rural health,
-             maternal health, behavioral health, health center, outreach and enrollment]
+app_title: "Medicaid & CHIP Policy Navigator"
+example_searches: ["renewal of eligibility", "managed care", "435.916", "state plan", "fair hearing", "CHIP"]
 retrieval:
   min_coverage: 0.0
 scope_topics:
@@ -26,7 +22,6 @@ scope_topics:
   - {label: "Medicaid managed care: 42 CFR Part 438", key: ecfr-42-438}
   - {label: "Medicaid services, general provisions: 42 CFR Part 440", key: ecfr-42-440}
   - {label: "CHIP allotments and grants to states: 42 CFR Part 457", key: ecfr-42-457}
-  - {label: "HHS funding opportunities posted on Grants.gov", key: funding_notice}
   - {label: "Federal Register rules and notices from CMS", key: federal_register}
   - {label: "State Medicaid and CHIP enrollment counts reported to CMS (Data page)", key: "dataset:medicaid_chip_enrollment"}
 # Public aggregate data shown on the Data page. Code only: the tool reports cells from the saved file and never interprets.
@@ -58,8 +53,8 @@ datasets:
     digest_states: [VA, MD, DC, NE]            # states charted in the digest
     digest_months: 24
 router:
-  documents: "U.S. Medicaid and CHIP documents SAY:\nFederal Register rules and notices from CMS, eCFR Title 42 regulations, and HHS funding notices"
-  topics: "Medicaid and CHIP eligibility and renewals, state plan administration, managed care, Medicaid services, HHS funding notices, CMS rules and notices"
+  documents: "U.S. Medicaid and CHIP documents SAY:\nFederal Register rules and notices from CMS, and eCFR Title 42 regulations"
+  topics: "Medicaid and CHIP eligibility and renewals, state plan administration, managed care, Medicaid services, CMS rules and notices"
   examples:
     - ["What does 42 CFR 435.916 say about renewing eligibility?", lookup]
     - ["What does section 435.4 define?", lookup]

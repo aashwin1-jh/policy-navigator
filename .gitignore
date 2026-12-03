@@ -9,3 +9,6 @@ data/output/audit_log.jsonl
 data/repos/*/raw/
 data/output/*.pptx
 data/output/*.pdf
+
+# any stray secrets file, whatever it is called
+*secrets.toml*
